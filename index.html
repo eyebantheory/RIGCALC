@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RIGCALC — NAIT Field Reference</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&display=swap');
+  :root{--bg:#0d0f0f;--surface:#141818;--surface2:#1c2020;--border:#2a3030;--accent:#f5a623;--text:#e8ece9;--muted:#6b7878;--danger:#e84040;--warn:#f5a623;--safe:#3ecf5a}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:82px}
+  header{background:var(--surface);border-bottom:2px solid var(--accent);padding:10px 14px 8px;position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--accent)}.logo span{color:var(--text)}
+  .std-badge{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);text-align:right;line-height:1.6}.std-badge b{color:var(--accent)}
+  nav{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;background:none;border:none;color:var(--muted);font-family:'Barlow',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 13px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .panel{display:none;padding:14px}.panel.active{display:block}
+  .sec-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--accent);margin-bottom:12px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:13px;margin-bottom:10px}
+  .card-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+  label{display:block;font-size:11px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;margin-top:9px}
+  label:first-of-type{margin-top:0}
+  select,input[type=number]{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:16px;padding:9px 11px;appearance:none;-webkit-appearance:none;outline:none}
+  select:focus,input:focus{border-color:var(--accent)}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 8L0 0h12z' fill='%23f5a623'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:30px}
+  .btn{width:100%;background:var(--accent);color:#000;border:none;border-radius:4px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;padding:12px;cursor:pointer;margin-top:12px}
+  .btn:active{transform:scale(.98);background:#d4901f}
+  .result-box{background:var(--surface2);border:2px solid var(--border);border-radius:6px;padding:13px;margin-top:12px;display:none}
+  .result-box.show{display:block}
+  .result-row{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--border)}
+  .result-row:last-child{border-bottom:none}
+  .result-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .result-val{font-family:'Share Tech Mono',monospace;font-size:19px;font-weight:700}
+  .result-val.safe{color:var(--safe)}.result-val.warn{color:var(--warn)}.result-val.danger{color:var(--danger)}
+  .status-bar{border-radius:4px;padding:9px 13px;margin-top:9px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;display:none}
+  .status-bar.show{display:block}
+  .status-bar.safe{background:rgba(62,207,90,.12);border:1px solid var(--safe);color:var(--safe)}
+  .status-bar.warn{background:rgba(245,166,35,.12);border:1px solid var(--warn);color:var(--warn)}
+  .status-bar.danger{background:rgba(232,64,64,.15);border:1px solid var(--danger);color:var(--danger)}
+  .toggle-row{display:flex;gap:5px;margin-bottom:9px}
+  .toggle-btn{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:4px;padding:8px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;text-align:center}
+  .toggle-btn.active{background:rgba(245,166,35,.1);border-color:var(--accent);color:var(--accent)}
+  .ff-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}
+  .ff-chip{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px;cursor:pointer;text-align:center}
+  .ff-chip.selected{background:rgba(245,166,35,.1);border-color:var(--accent)}
+  .chip-angle{font-size:13px;font-weight:700;color:var(--text)}
+  .chip-ff{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent)}
+  .chip-note{font-size:9px;color:var(--muted);margin-top:2px}
+  .hitch-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
+  .hitch-btn{background:var(--bg);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;padding:9px 6px;cursor:pointer;text-align:center}
+  .hitch-btn.selected{background:rgba(245,166,35,.1);border-color:var(--accent);color:var(--accent)}
+  .hitch-icon{font-size:16px;display:block;margin-bottom:2px}
+  .callout{background:rgba(245,166,35,.07);border-left:3px solid var(--accent);padding:9px 11px;margin-bottom:10px;font-size:12px;color:var(--muted);line-height:1.6}
+  .callout b{color:var(--accent)}
+  .ref-table{width:100%;border-collapse:collapse;font-size:12px}
+  .ref-table th{background:var(--surface2);color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:1px;padding:7px 5px;text-align:left;border-bottom:1px solid var(--border)}
+  .ref-table td{padding:7px 5px;border-bottom:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:12px}
+  .ref-table tr:last-child td{border-bottom:none}
+  .tag{display:inline-block;font-size:9px;font-weight:700;letter-spacing:1px;padding:2px 5px;border-radius:3px;text-transform:uppercase}
+  .tag-safe{background:rgba(62,207,90,.15);color:var(--safe)}.tag-warn{background:rgba(245,166,35,.15);color:var(--warn)}.tag-danger{background:rgba(232,64,64,.15);color:var(--danger)}
+  .ohs-note{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace;text-align:center;padding:7px 0 3px;letter-spacing:.5px}
+  .formula-box{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:9px 12px;margin:8px 0;font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--accent);text-align:center;line-height:1.8}
+  /* CAPACITY GAUGE */
+  .gauge-wrap{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:13px;margin-top:10px;display:none}
+  .gauge-wrap.show{display:block}
+  .gauge-title{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+  .gauge-load-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px}
+  .gauge-load-row input{flex:1}
+  .gauge-load-row .go-btn{flex:0 0 auto;background:var(--surface2);border:1px solid var(--border);border-radius:4px;color:var(--accent);font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1px;padding:9px 14px;cursor:pointer;white-space:nowrap}
+  .gauge-track{background:var(--surface2);border-radius:8px;height:28px;position:relative;overflow:hidden;border:1px solid var(--border)}
+  .gauge-zones{position:absolute;inset:0;display:flex}
+  .gz-green{background:rgba(62,207,90,.18);flex:0 0 60%}
+  .gz-yellow{background:rgba(245,166,35,.18);flex:0 0 25%}
+  .gz-red{background:rgba(232,64,64,.18);flex:1}
+  .gauge-fill{position:absolute;top:3px;bottom:3px;left:0;border-radius:6px;transition:width .5s cubic-bezier(.4,0,.2,1),background .4s;min-width:6px}
+  .gauge-marker{position:absolute;top:0;bottom:0;width:2px;background:rgba(255,255,255,.25)}
+  .gauge-marker.m60{left:60%}.gauge-marker.m85{left:85%}
+  .gauge-labels{display:flex;justify-content:space-between;margin-top:5px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+  .gauge-pct{font-family:'Bebas Neue',sans-serif;font-size:38px;line-height:1;margin:10px 0 2px;letter-spacing:1px}
+  .gauge-legend{display:flex;gap:12px;margin-top:8px;flex-wrap:wrap}
+  .gl-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted)}
+  .gl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+  .bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:2px solid var(--border);display:flex;z-index:200}
+  .bottom-nav button{flex:1;background:none;border:none;color:var(--muted);padding:9px 4px 7px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bottom-nav button.active{color:var(--accent)}
+  .bottom-nav button svg{width:18px;height:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">RIG<span>CALC</span></div>
+</header>
+<nav id="topnav">
+  <button class="active" onclick="switchTab('ff')">Field Factors</button>
+  <button onclick="switchTab('hc')">Hitch Cap.</button>
+  <button onclick="switchTab('st')">Sling Tension</button>
+  <button onclick="switchTab('tandem')">Tandem</button>
+  <button onclick="switchTab('ref')">Reference</button>
+  <button onclick="switchTab('ohs')">AB OHS</button>
+</nav>
+
+<!-- FIELD FACTORS -->
+<div class="panel active" id="panel-ff">
+  <div class="sec-title">Field Factor Calculator</div>
+  <div class="callout"><b>Field Factor (FF)</b> is the quick field method. Always errs safe. HC = SVC × FF (shackled) or Choke Value × FF (choked to load).</div>
+  <div class="card">
+    <div class="card-title">Step 1 — Sling Angle</div>
+    <div class="ff-chips" id="ff-chips">
+      <div class="ff-chip selected" onclick="setFF(2.0,'90',this)"><div class="chip-angle">90°</div><div class="chip-ff">FF = 2.0</div><div class="chip-note">Vertical legs</div></div>
+      <div class="ff-chip" onclick="setFF(1.7,'60-89',this)"><div class="chip-angle">60–89°</div><div class="chip-ff">FF = 1.7</div><div class="chip-note">Sling reaches opposite point</div></div>
+      <div class="ff-chip" onclick="setFF(1.4,'45-59',this)"><div class="chip-angle">45–59°</div><div class="chip-ff">FF = 1.4</div><div class="chip-note">Reaches ¾ of span</div></div>
+      <div class="ff-chip" onclick="setFF(1.0,'30-44',this)"><div class="chip-angle">30–44°</div><div class="chip-ff">FF = 1.0</div><div class="chip-note">Crosses midpoint ~⅓</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Step 2 — Hitch Setup</div>
+    <label>Attachment to Load</label>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="ff-sh-btn" onclick="setFFHitch('shackle',this)">Shackled</button>
+      <button class="toggle-btn" id="ff-ck-btn" onclick="setFFHitch('choke',this)">Choked</button>
+    </div>
+    <label id="ff-svc-lbl">SVC from sling tag (lbs)</label>
+    <input type="number" id="ff-svc" placeholder="e.g. 6200" inputmode="decimal">
+    <label>Configuration</label>
+    <div class="hitch-grid">
+      <div class="hitch-btn selected" onclick="setFFCfg('bridle',this)"><span class="hitch-icon">🔺</span>Bridle / Single</div>
+      <div class="hitch-btn" onclick="setFFCfg('basket',this)"><span class="hitch-icon">🔄</span>Bridle Basket</div>
+    </div>
+    <div id="ff-basket2" style="display:none">
+      <label>Basket angle (second FF)</label>
+      <div class="ff-chips" id="ff-chips2" style="margin-top:4px">
+        <div class="ff-chip selected" onclick="setFF2(2.0,this)"><div class="chip-angle">90°</div><div class="chip-ff">FF2 = 2.0</div></div>
+        <div class="ff-chip" onclick="setFF2(1.7,this)"><div class="chip-angle">60–89°</div><div class="chip-ff">FF2 = 1.7</div></div>
+        <div class="ff-chip" onclick="setFF2(1.4,this)"><div class="chip-angle">45–59°</div><div class="chip-ff">FF2 = 1.4</div></div>
+        <div class="ff-chip" onclick="setFF2(1.0,this)"><div class="chip-angle">30–44°</div><div class="chip-ff">FF2 = 1.0</div></div>
+      </div>
+    </div>
+  </div>
+  <button class="btn" onclick="calcFF()">CALCULATE HITCH CAPACITY</button>
+  <div class="result-box" id="ff-result">
+    <div class="result-row"><span class="result-label">Field Factor</span><span class="result-val" id="ff-ff">—</span></div>
+    <div class="result-row"><span class="result-label">Capacity Used</span><span class="result-val" id="ff-used">—</span></div>
+    <div class="result-row"><span class="result-label">Hitch Capacity</span><span class="result-val" id="ff-hc">—</span></div>
+  </div>
+  <div class="status-bar" id="ff-status"></div>
+  <div class="formula-box" id="ff-formula">HC = SVC × FF</div>
+  <div class="gauge-wrap" id="ff-gauge">
+    <div class="gauge-title">Load vs. Capacity</div>
+    <div class="gauge-load-row">
+      <input type="number" id="ff-load-input" placeholder="Enter actual load (lbs)" inputmode="decimal">
+      <button class="go-btn" onclick="updateGauge('ff')">CHECK</button>
+    </div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="ff-gfill" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div class="gauge-pct" id="ff-gpct" style="color:var(--muted)">—</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)" id="ff-gtext">Enter load above to check utilisation</div>
+    <div class="gauge-legend">
+      <div class="gl-item"><div class="gl-dot" style="background:var(--safe)"></div>0–60% Safe</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--warn)"></div>60–85% Caution</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--danger)"></div>85–100% Near limit</div>
+    </div>
+  </div>
+</div>
+
+<!-- HITCH CAPACITY -->
+<div class="panel" id="panel-hc">
+  <div class="sec-title">Hitch Capacity (H/L)</div>
+  <div class="callout">Precise method using measured dimensions. For <b>3 &amp; 4-leg bridles</b>: only 2 legs are considered effective per ASME B30.9.</div>
+  <div class="card">
+    <div class="card-title">Select Hitch Type</div>
+    <select id="hc-type" onchange="updateHCFields()">
+      <option value="single">Single Vertical — HC = SVC</option>
+      <option value="bridle">Bridle (2-leg shackled) — HC = SVC × 2 × H/L</option>
+      <option value="bridle34">3 or 4-Leg Bridle — HC = SVC × 2 × H/L</option>
+      <option value="vbasket">Vertical Leg Basket — HC = SVC × 2</option>
+      <option value="ibasket">Inclined Leg Basket — HC = SVC × 2 × H/L</option>
+      <option value="bridlebasket">Bridle Basket — HC = SVC × 2×H/L × 2×H/L</option>
+      <option value="choke_hi">Single Choke (≥45°) — HC = Choke Value (tag)</option>
+      <option value="choke_lo">Single Choke (&lt;45°) — HC = SVC × A/B</option>
+      <option value="bchoke_hi">Bridle Choke (≥45°) — HC = Choke × 2 × H/L</option>
+      <option value="bchoke_lo">Bridle Choke (&lt;45°) — HC = SVC × A/B × 2×H/L</option>
+    </select>
+  </div>
+  <div class="card">
+    <div class="card-title">Sling Values (from tag)</div>
+    <label>SVC — Single Vertical Capacity (lbs)</label>
+    <input type="number" id="hc-svc" placeholder="e.g. 7800" inputmode="decimal">
+    <div id="hc-cv-wrap" style="display:none">
+      <label>Choke Value (lbs, from sling tag)</label>
+      <input type="number" id="hc-cv" placeholder="e.g. 5850" inputmode="decimal">
+    </div>
+  </div>
+  <div class="card" id="hc-dim">
+    <div class="card-title">Dimensions</div>
+    <div id="hc-hl">
+      <label>H — Vertical Height</label><input type="number" id="hc-h" placeholder="e.g. 8" inputmode="decimal">
+      <label>L — Sling Leg Length</label><input type="number" id="hc-l" placeholder="e.g. 10" inputmode="decimal">
+    </div>
+    <div id="hc-bb" style="display:none">
+      <label>Basket H</label><input type="number" id="hc-bh" placeholder="" inputmode="decimal">
+      <label>Basket L</label><input type="number" id="hc-bl" placeholder="" inputmode="decimal">
+      <label>Bridle H</label><input type="number" id="hc-brh" placeholder="" inputmode="decimal">
+      <label>Bridle L</label><input type="number" id="hc-brl" placeholder="" inputmode="decimal">
+    </div>
+    <div id="hc-ab" style="display:none">
+      <label>A — Vertical height at choke point</label><input type="number" id="hc-a" placeholder="e.g. 6 in" inputmode="decimal">
+      <label>B — Sling leg length</label><input type="number" id="hc-b" placeholder="e.g. 36 in" inputmode="decimal">
+    </div>
+    <div id="hc-bcl" style="display:none">
+      <label>Bridle H</label><input type="number" id="hc-bclbh" placeholder="" inputmode="decimal">
+      <label>Bridle L</label><input type="number" id="hc-bclbl" placeholder="" inputmode="decimal">
+      <label>Choke A</label><input type="number" id="hc-bcla" placeholder="" inputmode="decimal">
+      <label>Choke B</label><input type="number" id="hc-bclb" placeholder="" inputmode="decimal">
+    </div>
+  </div>
+  <button class="btn" onclick="calcHC()">CALCULATE</button>
+  <div class="result-box" id="hc-result">
+    <div class="result-row"><span class="result-label">Formula</span><span class="result-val" id="hc-fml" style="font-size:12px;text-align:right;max-width:65%">—</span></div>
+    <div class="result-row"><span class="result-label">Hitch Capacity</span><span class="result-val" id="hc-ans">—</span></div>
+  </div>
+  <div class="status-bar" id="hc-status"></div>
+  <div class="gauge-wrap" id="hc-gauge">
+    <div class="gauge-title">Load vs. Capacity</div>
+    <div class="gauge-load-row">
+      <input type="number" id="hc-load-input" placeholder="Enter actual load (lbs)" inputmode="decimal">
+      <button class="go-btn" onclick="updateGauge('hc')">CHECK</button>
+    </div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="hc-gfill" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div class="gauge-pct" id="hc-gpct" style="color:var(--muted)">—</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted)" id="hc-gtext">Enter load above to check utilisation</div>
+    <div class="gauge-legend">
+      <div class="gl-item"><div class="gl-dot" style="background:var(--safe)"></div>0–60% Safe</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--warn)"></div>60–85% Caution</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--danger)"></div>85–100% Near limit</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLING TENSION -->
+<div class="panel" id="panel-st">
+  <div class="sec-title">Sling Tension</div>
+  <div class="callout"><b>ST = IF × Load × L/H</b><br>Inverse Factor = distance from <i>opposite</i> pick point to CofG ÷ total span. Both IFs must sum to 1.0.</div>
+  <div class="card">
+    <div class="card-title">Load &amp; CofG Location</div>
+    <label>Total Load Weight (lbs)</label>
+    <input type="number" id="st-load" placeholder="e.g. 10000" inputmode="decimal">
+    <label>Distance from Sling A pick point to CofG (X)</label>
+    <input type="number" id="st-x" placeholder="e.g. 4 ft" inputmode="decimal">
+    <label>Total span between pick points (X + Y)</label>
+    <input type="number" id="st-span" placeholder="e.g. 10 ft" inputmode="decimal">
+  </div>
+  <div class="card">
+    <div class="card-title">Sling A Dimensions</div>
+    <label>L — Sling A leg length</label><input type="number" id="st-la" placeholder="e.g. 12" inputmode="decimal">
+    <label>H — Sling A vertical height</label><input type="number" id="st-ha" placeholder="e.g. 9" inputmode="decimal">
+  </div>
+  <div class="card">
+    <div class="card-title">Sling B Dimensions</div>
+    <label>L — Sling B leg length</label><input type="number" id="st-lb" placeholder="e.g. 11" inputmode="decimal">
+    <label>H — Sling B vertical height</label><input type="number" id="st-hb" placeholder="e.g. 9" inputmode="decimal">
+  </div>
+  <button class="btn" onclick="calcST()">CALCULATE TENSION</button>
+  <div class="result-box" id="st-result">
+    <div class="result-row"><span class="result-label">IF — Sling A (Y/span)</span><span class="result-val" id="st-ifa">—</span></div>
+    <div class="result-row"><span class="result-label">IF — Sling B (X/span)</span><span class="result-val" id="st-ifb">—</span></div>
+    <div class="result-row"><span class="result-label">IF Check (must = 1.0)</span><span class="result-val" id="st-chk">—</span></div>
+    <div class="result-row"><span class="result-label">ST — Sling A</span><span class="result-val" id="st-ta">—</span></div>
+    <div class="result-row"><span class="result-label">ST — Sling B</span><span class="result-val" id="st-tb">—</span></div>
+  </div>
+  <div class="status-bar" id="st-status"></div>
+  <div class="gauge-wrap" id="st-gauge">
+    <div class="gauge-title">Tension vs. Sling Capacity</div>
+    <div class="gauge-load-row">
+      <input type="number" id="st-svc-input" placeholder="SVC from sling tag (lbs)" inputmode="decimal">
+      <button class="go-btn" onclick="updateSTGauge()">CHECK</button>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:8px">Sling A utilisation</div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="st-gfillA" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels" style="margin-bottom:10px"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:8px">Sling B utilisation</div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="st-gfillB" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div style="display:flex;gap:16px;margin-top:10px">
+      <div><div class="gauge-pct" id="st-gpctA" style="color:var(--muted);font-size:28px">—</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">SLING A</div></div>
+      <div><div class="gauge-pct" id="st-gpctB" style="color:var(--muted);font-size:28px">—</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">SLING B</div></div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px" id="st-gtext">Enter SVC from sling tag above</div>
+    <div class="gauge-legend" style="margin-top:8px">
+      <div class="gl-item"><div class="gl-dot" style="background:var(--safe)"></div>0–60% Safe</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--warn)"></div>60–85% Caution</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--danger)"></div>85–100% Near limit</div>
+    </div>
+  </div>
+  <div class="ohs-note">ST must be less than SVC on sling tag. Angle &lt;30° prohibited — AB OHS §298</div>
+</div>
+
+<!-- TANDEM LIFT -->
+<div class="panel" id="panel-tandem">
+  <div class="sec-title">Tandem Lift — Share of Load</div>
+  <div class="callout">
+    <b>Inverse distance rule:</b> each crane carries load based on how close the CofG is to the <i>other</i> crane.<br>
+    Net Load A = Y÷(X+Y) × Load &nbsp;|&nbsp; Net Load B = X÷(X+Y) × Load
+  </div>
+
+  <!-- PART 1: NET LOAD CALC -->
+  <div class="card">
+    <div class="card-title">Part 1 — Net Load per Crane</div>
+    <label>Total Load Weight (lbs)</label>
+    <input type="number" id="tl-load" placeholder="e.g. 12000" inputmode="decimal">
+    <label>X — Distance from Crane A to CofG</label>
+    <input type="number" id="tl-x" placeholder="e.g. 6 ft" inputmode="decimal">
+    <label>Y — Distance from CofG to Crane B</label>
+    <input type="number" id="tl-y" placeholder="e.g. 10 ft" inputmode="decimal">
+  </div>
+  <button class="btn" onclick="calcTandem()">CALCULATE NET LOADS</button>
+  <div class="result-box" id="tl-result">
+    <div class="result-row"><span class="result-label">Total Span (X+Y)</span><span class="result-val" id="tl-span">—</span></div>
+    <div class="result-row"><span class="result-label">Crane A Net Load</span><span class="result-val" id="tl-a">—</span></div>
+    <div class="result-row"><span class="result-label">Crane B Net Load</span><span class="result-val" id="tl-b">—</span></div>
+    <div class="result-row"><span class="result-label">Check (A+B = Load)</span><span class="result-val" id="tl-chk">—</span></div>
+  </div>
+  <div class="status-bar" id="tl-status"></div>
+
+  <!-- LOAD BAR: Crane A vs Rated Cap -->
+  <div class="gauge-wrap" id="tl-gauge" style="margin-top:10px">
+    <div class="gauge-title">Load vs. Crane Rated Capacity</div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px">Enter each crane's rated capacity at the working radius to check utilisation.</div>
+    <label style="margin-top:0">Crane A — Rated Capacity at radius (lbs)</label>
+    <div class="gauge-load-row" style="margin-bottom:8px">
+      <input type="number" id="tl-cap-a" placeholder="e.g. 95000" inputmode="decimal">
+      <button class="go-btn" onclick="updateTandemGauge()">CHECK</button>
+    </div>
+    <label>Crane B — Rated Capacity at radius (lbs)</label>
+    <input type="number" id="tl-cap-b" placeholder="e.g. 95000" inputmode="decimal" style="margin-bottom:12px">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px">Crane A utilisation</div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="tl-gfillA" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels" style="margin-bottom:10px"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:6px">Crane B utilisation</div>
+    <div class="gauge-track">
+      <div class="gauge-zones"><div class="gz-green"></div><div class="gz-yellow"></div><div class="gz-red"></div></div>
+      <div class="gauge-marker m60"></div><div class="gauge-marker m85"></div>
+      <div class="gauge-fill" id="tl-gfillB" style="width:0%"></div>
+    </div>
+    <div class="gauge-labels"><span>0%</span><span>60%</span><span>85%</span><span>100%</span></div>
+    <div style="display:flex;gap:16px;margin-top:10px">
+      <div><div class="gauge-pct" id="tl-gpctA" style="color:var(--muted);font-size:28px">—</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">CRANE A</div></div>
+      <div><div class="gauge-pct" id="tl-gpctB" style="color:var(--muted);font-size:28px">—</div><div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)">CRANE B</div></div>
+    </div>
+    <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px" id="tl-gtext">Enter rated capacities above and press CHECK</div>
+    <div class="gauge-legend" style="margin-top:8px">
+      <div class="gl-item"><div class="gl-dot" style="background:var(--safe)"></div>0–60% Safe</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--warn)"></div>60–85% Caution</div>
+      <div class="gl-item"><div class="gl-dot" style="background:var(--danger)"></div>85–100% Near limit</div>
+    </div>
+  </div>
+
+  <!-- PART 2: GROSS LOAD -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">Part 2 — Gross Load (optional)</div>
+    <div class="callout" style="margin-bottom:10px">Gross Load = Net Load + Hook Block + Rigging weight for each crane.</div>
+    <label>Crane A — Hook Block Weight (lbs)</label>
+    <input type="number" id="tl-hba" placeholder="e.g. 2100" inputmode="decimal">
+    <label>Crane A — Rigging Weight (lbs)</label>
+    <input type="number" id="tl-riga" placeholder="e.g. 900" inputmode="decimal">
+    <label>Crane B — Hook Block Weight (lbs)</label>
+    <input type="number" id="tl-hbb" placeholder="e.g. 2100" inputmode="decimal">
+    <label>Crane B — Rigging Weight (lbs)</label>
+    <input type="number" id="tl-rigb" placeholder="e.g. 900" inputmode="decimal">
+  </div>
+  <button class="btn" onclick="calcGrossLoad()">CALCULATE GROSS LOADS</button>
+  <div class="result-box" id="tl-gross-result">
+    <div class="result-row"><span class="result-label">Gross Load — Crane A</span><span class="result-val" id="tl-ga">—</span></div>
+    <div class="result-row"><span class="result-label">Gross Load — Crane B</span><span class="result-val" id="tl-gb">—</span></div>
+  </div>
+
+  <!-- PART 3: LOAD CHANGE DANGER -->
+  <div class="card" style="margin-top:12px">
+    <div class="card-title">⚠️ Part 3 — Load Change Simulator</div>
+    <div class="callout" style="margin-bottom:10px">
+      <b>The danger:</b> if one crane sets its end down first, the other crane's load can jump by 33% or more. Simulate what happens when Crane B goes slack or sets down early.
+    </div>
+    <label>Total Load Weight (lbs)</label>
+    <input type="number" id="lc-load" placeholder="e.g. 180000" inputmode="decimal">
+    <label>X — Crane A to CofG</label>
+    <input type="number" id="lc-x" placeholder="e.g. 16 ft" inputmode="decimal">
+    <label>Y — CofG to Crane B</label>
+    <input type="number" id="lc-y" placeholder="e.g. 16 ft" inputmode="decimal">
+    <label>New X' — Crane A to new pivot point (when B sets down)</label>
+    <input type="number" id="lc-xp" placeholder="e.g. 12.2 ft" inputmode="decimal">
+    <label>New Y' — New pivot to Crane B contact point</label>
+    <input type="number" id="lc-yp" placeholder="e.g. 19.8 ft" inputmode="decimal">
+  </div>
+  <button class="btn" onclick="calcLoadChange()">SIMULATE LOAD CHANGE</button>
+  <div class="result-box" id="lc-result">
+    <div class="result-row"><span class="result-label">Original Crane A Load</span><span class="result-val" id="lc-orig">—</span></div>
+    <div class="result-row"><span class="result-label">New Crane A Load</span><span class="result-val" id="lc-new">—</span></div>
+    <div class="result-row"><span class="result-label">Load Increase</span><span class="result-val" id="lc-delta">—</span></div>
+    <div class="result-row"><span class="result-label">% Increase</span><span class="result-val" id="lc-pct">—</span></div>
+  </div>
+  <div class="status-bar" id="lc-status"></div>
+  <div class="ohs-note" style="margin-top:8px">Both cranes must operate in unison — AB OHS Part 23. Load change during tandem lift can cause sudden overload.</div>
+</div>
+
+<!-- REFERENCE -->
+<div class="panel" id="panel-ref">
+  <div class="sec-title">Field Reference</div>
+  <div class="card">
+    <div class="card-title">Field Factors — NAIT Method</div>
+    <table class="ref-table">
+      <tr><th>Angle</th><th>FF</th><th>Field Test</th><th></th></tr>
+      <tr><td>90°</td><td>2.0</td><td>Vertical legs</td><td><span class="tag tag-safe">IDEAL</span></td></tr>
+      <tr><td>60–89°</td><td>1.7</td><td>Reaches opposite hook-up</td><td><span class="tag tag-safe">GOOD</span></td></tr>
+      <tr><td>45–59°</td><td>1.4</td><td>Reaches ¾ of span</td><td><span class="tag tag-warn">CAUTION</span></td></tr>
+      <tr><td>30–44°</td><td>1.0</td><td>Crosses midpoint ~⅓</td><td><span class="tag tag-danger">LIMIT</span></td></tr>
+      <tr><td>&lt;30°</td><td>—</td><td>Do not rig</td><td><span class="tag tag-danger">PROHIBITED</span></td></tr>
+    </table>
+    <div class="ohs-note">Below 30° requires written engineering approval — AB OHS §298</div>
+  </div>
+  <div class="card">
+    <div class="card-title">All Hitch Formulas</div>
+    <table class="ref-table">
+      <tr><th>Hitch</th><th>Formula</th></tr>
+      <tr><td>Single Vertical</td><td>HC = SVC</td></tr>
+      <tr><td>Bridle 2-leg</td><td>HC = SVC × 2 × H/L</td></tr>
+      <tr><td>3 or 4-leg bridle</td><td>HC = SVC × 2 × H/L (2 eff.)</td></tr>
+      <tr><td>Vertical Basket</td><td>HC = SVC × 2</td></tr>
+      <tr><td>Inclined Basket</td><td>HC = SVC × 2 × H/L</td></tr>
+      <tr><td>Bridle Basket</td><td>HC = SVC × 2×H/L × 2×H/L</td></tr>
+      <tr><td>Choke ≥45°</td><td>HC = Choke Value (tag)</td></tr>
+      <tr><td>Choke &lt;45°</td><td>HC = SVC × A/B</td></tr>
+      <tr><td>Bridle Choke ≥45°</td><td>HC = Choke × 2 × H/L</td></tr>
+      <tr><td>Bridle Choke &lt;45°</td><td>HC = SVC × A/B × 2×H/L</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">Choke Derating</div>
+    <table class="ref-table">
+      <tr><th>Sling Type</th><th>Choke Factor</th></tr>
+      <tr><td>Wire Rope</td><td>× 0.75 of SVC</td></tr>
+      <tr><td>Web, Round, Chain</td><td>× 0.80 of SVC</td></tr>
+    </table>
+    <div class="ohs-note">Always use choke value printed on tag — more accurate</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Sling Tension Formula</div>
+    <div class="formula-box">ST = IF × Load × L/H<br>IF = opposite dist. ÷ total span<br>IFa + IFb must = 1.0</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Inspection Checklist (ASME B30.9)</div>
+    <table class="ref-table">
+      <tr><th>Defect</th><th>Action</th></tr>
+      <tr><td>WR — ≥10 broken wires/lay</td><td>Remove</td></tr>
+      <tr><td>WR — kink, birdcage, crush</td><td>Remove</td></tr>
+      <tr><td>Chain — nick, gouge, crack</td><td>Remove</td></tr>
+      <tr><td>Chain — &gt;3% elongation/link</td><td>Remove</td></tr>
+      <tr><td>Web/round — any cut or tear</td><td>Remove</td></tr>
+      <tr><td>Web — UV fade, chemical</td><td>Remove</td></tr>
+      <tr><td>Round — core visible</td><td>Remove</td></tr>
+      <tr><td>Missing/illegible tag</td><td>Remove immediately</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- AB OHS -->
+<div class="panel" id="panel-ohs">
+  <div class="sec-title">Alberta OHS Code</div>
+  <div class="callout">Part 23 — Rigging. Quick reference only.</div>
+  <div class="card"><div class="card-title">§254 — Inspection</div><p style="font-size:13px;line-height:1.7">Every sling inspected <b>before each use</b>. Defective slings tagged "DO NOT USE" and removed. Records required for critical lifts.</p></div>
+  <div class="card"><div class="card-title">§255 — Rated Capacity</div><p style="font-size:13px;line-height:1.7">Never load beyond rated capacity. Account for hitch type, angle, and D/d ratio. <b>Most restrictive factor applies.</b></p></div>
+  <div class="card"><div class="card-title">§298 — Minimum Sling Angle</div><p style="font-size:13px;line-height:1.7">Minimum angle from horizontal is <b>30°</b>. Any lesser angle requires written engineer approval. Violation without it.</p></div>
+  <div class="card"><div class="card-title">§256 — Tag Requirements</div><p style="font-size:13px;line-height:1.7">Each sling must show: manufacturer, serial, size/grade, and WLL for vertical, choker, and basket. <b>No tag = out of service.</b></p></div>
+  <div class="card"><div class="card-title">§259 — Wire Rope Slings</div><p style="font-size:13px;line-height:1.7">ASME B30.9 compliance required. Thimbles at all load-bearing eyes. Remove for broken wires, kinks, bird-caging, heat, or corrosion.</p></div>
+  <div class="card"><div class="card-title">§260 — Chain Slings</div><p style="font-size:13px;line-height:1.7">Grade 80 or Grade 100 alloy chain only. <b>Grade 43/70 proof coil is prohibited for overhead lifting.</b></p></div>
+  <div class="card"><div class="card-title">§261 — Synthetic Slings</div><p style="font-size:13px;line-height:1.7">ASME B30.9 compliance. Protect from sharp edges, heat, chemicals. Remove for cuts, UV damage, or visible core.</p></div>
+  <div class="card"><div class="card-title">Critical Lift Threshold</div><p style="font-size:13px;line-height:1.7">Written lift plan required when load exceeds <b>75% of crane rated capacity</b>, two cranes are used, or personnel are in the lift zone.</p></div>
+</div>
+
+<div class="bottom-nav" id="bottomnav">
+  <button class="active" onclick="switchTab('ff')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>FF
+  </button>
+  <button onclick="switchTab('hc')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>HC
+  </button>
+  <button onclick="switchTab('st')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><polyline points="17 7 12 2 7 7"/></svg>ST
+  </button>
+  <button onclick="switchTab('tandem')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Tandem
+  </button>
+  <button onclick="switchTab('ref')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Ref
+  </button>
+  <button onclick="switchTab('ohs')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>OHS
+  </button>
+</div>
+
+<script>
+// ---- SHARED HELPERS (declared first so everything below can use them) ----
+function g(id){ return parseFloat(document.getElementById(id).value); }
+
+const TABS = ['ff','hc','st','tandem','ref','ohs'];
+function switchTab(n){
+  TABS.forEach(t => document.getElementById('panel-'+t).classList.toggle('active', t===n));
+  document.querySelectorAll('#topnav button').forEach((b,i) => b.classList.toggle('active', TABS[i]===n));
+  document.querySelectorAll('#bottomnav button').forEach((b,i) => b.classList.toggle('active', TABS[i]===n));
+}
+
+// ---- GAUGE HELPERS ----
+const gaugeCapacity = {ff:0, hc:0, stA:0, stB:0};
+const tandemLoads   = {a:0, b:0};
+
+function gaugeColor(pct){
+  if(pct <= 60) return 'var(--safe)';
+  if(pct <= 85) return 'var(--warn)';
+  return 'var(--danger)';
+}
+function gaugeStatusText(pct){
+  if(pct > 100) return '⛔ OVERLOAD — load exceeds capacity';
+  if(pct > 85)  return '⚠️ NEAR LIMIT — consider upsizing or reducing load';
+  if(pct > 60)  return '⚠️ CAUTION — approaching capacity';
+  return '✓ SAFE — within capacity';
+}
+function renderBar(fillId, pctId, pct){
+  const fill  = document.getElementById(fillId);
+  const pctEl = document.getElementById(pctId);
+  const col   = gaugeColor(pct);
+  fill.style.width      = Math.min(pct, 100) + '%';
+  fill.style.background = col;
+  pctEl.textContent     = pct.toFixed(1) + '%';
+  pctEl.style.color     = col;
+}
+function showGauge(prefix){
+  const gw = document.getElementById(prefix+'-gauge');
+  if(!gw) return;
+  gw.classList.add('show');
+  gw.style.borderColor = 'var(--border)';
+  const fill = document.getElementById(prefix+'-gfill');
+  const pct  = document.getElementById(prefix+'-gpct');
+  const txt  = document.getElementById(prefix+'-gtext');
+  if(fill) fill.style.width = '0%';
+  if(pct)  { pct.textContent = '—'; pct.style.color = 'var(--muted)'; }
+  if(txt)  txt.textContent = 'Enter load above to check utilisation';
+}
+function updateGauge(prefix){
+  const cap = gaugeCapacity[prefix];
+  if(!cap){ alert('Calculate hitch capacity first.'); return; }
+  const load = parseFloat(document.getElementById(prefix+'-load-input').value);
+  if(isNaN(load)||load<=0){ alert('Enter the actual load weight.'); return; }
+  const pct = (load/cap)*100;
+  renderBar(prefix+'-gfill', prefix+'-gpct', pct);
+  document.getElementById(prefix+'-gtext').textContent = gaugeStatusText(pct);
+  document.getElementById(prefix+'-gauge').style.borderColor = gaugeColor(pct);
+}
+function updateSTGauge(){
+  const svc = parseFloat(document.getElementById('st-svc-input').value);
+  if(isNaN(svc)||svc<=0){ alert('Enter SVC from sling tag.'); return; }
+  if(!gaugeCapacity.stA && !gaugeCapacity.stB){ alert('Calculate sling tension first.'); return; }
+  const pctA = (gaugeCapacity.stA/svc)*100;
+  const pctB = (gaugeCapacity.stB/svc)*100;
+  renderBar('st-gfillA','st-gpctA',pctA);
+  renderBar('st-gfillB','st-gpctB',pctB);
+  const worst = Math.max(pctA,pctB);
+  document.getElementById('st-gtext').textContent = gaugeStatusText(worst);
+  document.getElementById('st-gauge').style.borderColor = gaugeColor(worst);
+}
+
+// ---- FIELD FACTORS ----
+let ffV=2.0, ffV2=2.0, ffCfg='bridle', ffHitch='shackle';
+function setFF(v,l,el){
+  ffV=v;
+  document.querySelectorAll('#ff-chips .ff-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setFF2(v,el){
+  ffV2=v;
+  document.querySelectorAll('#ff-chips2 .ff-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function setFFHitch(t,btn){
+  ffHitch=t;
+  document.getElementById('ff-sh-btn').classList.toggle('active',t==='shackle');
+  document.getElementById('ff-ck-btn').classList.toggle('active',t==='choke');
+  document.getElementById('ff-svc-lbl').textContent = t==='choke' ? 'Choke Value from sling tag (lbs)' : 'SVC from sling tag (lbs)';
+}
+function setFFCfg(t,el){
+  ffCfg=t;
+  document.querySelectorAll('.hitch-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('ff-basket2').style.display = t==='basket' ? 'block' : 'none';
+}
+function calcFF(){
+  const svc = parseFloat(document.getElementById('ff-svc').value);
+  if(isNaN(svc)||svc<=0){ alert('Enter SVC or Choke Value from the sling tag.'); return; }
+  let hc, ff, fml;
+  if(ffCfg==='basket'){
+    hc=svc*ffV*ffV2; ff=ffV+'×'+ffV2;
+    fml=(ffHitch==='choke'?'Choke':'SVC')+' × FF × FF = '+svc+' × '+ffV+' × '+ffV2;
+  } else {
+    hc=svc*ffV; ff=String(ffV);
+    fml=(ffHitch==='choke'?'Choke':'SVC')+' × FF = '+svc+' × '+ffV;
+  }
+  document.getElementById('ff-ff').textContent    = ff;
+  document.getElementById('ff-used').textContent  = svc.toLocaleString()+' lbs';
+  document.getElementById('ff-hc').textContent    = Math.round(hc).toLocaleString()+' lbs';
+  document.getElementById('ff-result').classList.add('show');
+  document.getElementById('ff-formula').textContent = fml+' = '+Math.round(hc).toLocaleString()+' lbs';
+  const s = document.getElementById('ff-status'); s.classList.add('show');
+  if(ffV===1.0){ s.className='status-bar show warn'; s.textContent='⚠️ 30–44° — AT MINIMUM LIMIT. Verify before lift.'; }
+  else         { s.className='status-bar show safe'; s.textContent='✓ HC = '+Math.round(hc).toLocaleString()+' lbs — Verify load does not exceed this'; }
+  gaugeCapacity.ff = hc;
+  showGauge('ff');
+}
+
+// ---- HITCH CAPACITY ----
+function updateHCFields(){
+  const t = document.getElementById('hc-type').value;
+  ['hc-hl','hc-bb','hc-ab','hc-bcl'].forEach(id => document.getElementById(id).style.display='none');
+  document.getElementById('hc-cv-wrap').style.display='none';
+  if(['bridle','bridle34','ibasket','bchoke_hi'].includes(t)) document.getElementById('hc-hl').style.display='block';
+  if(t==='bridlebasket') document.getElementById('hc-bb').style.display='block';
+  if(t==='choke_lo')     document.getElementById('hc-ab').style.display='block';
+  if(t==='bchoke_lo')    document.getElementById('hc-bcl').style.display='block';
+  if(['choke_hi','bchoke_hi','bchoke_lo'].includes(t)) document.getElementById('hc-cv-wrap').style.display='block';
+}
+function calcHC(){
+  const t   = document.getElementById('hc-type').value;
+  const svc = g('hc-svc'), cv=g('hc-cv'), H=g('hc-h'), L=g('hc-l');
+  const bh=g('hc-bh'), bl=g('hc-bl'), brh=g('hc-brh'), brl=g('hc-brl');
+  const A=g('hc-a'), B=g('hc-b');
+  const bclbh=g('hc-bclbh'), bclbl=g('hc-bclbl'), bcla=g('hc-bcla'), bclb=g('hc-bclb');
+  let hc, fml;
+  switch(t){
+    case 'single':      if(isNaN(svc)){alert('Enter SVC.');return;} hc=svc; fml='HC = SVC = '+svc; break;
+    case 'bridle': case 'bridle34':
+      if([svc,H,L].some(isNaN)){alert('Enter SVC, H, L.');return;} hc=svc*2*H/L; fml='SVC × 2 × H/L = '+svc+' × 2 × '+H+'/'+L; break;
+    case 'vbasket':     if(isNaN(svc)){alert('Enter SVC.');return;} hc=svc*2; fml='SVC × 2 = '+svc+' × 2'; break;
+    case 'ibasket':     if([svc,H,L].some(isNaN)){alert('Enter SVC, H, L.');return;} hc=svc*2*H/L; fml='SVC × 2 × H/L = '+svc+' × 2 × '+H+'/'+L; break;
+    case 'bridlebasket':if([svc,bh,bl,brh,brl].some(isNaN)){alert('Enter all 4 dims.');return;} hc=svc*(2*bh/bl)*(2*brh/brl); fml='SVC × 2×H/L(bkt) × 2×H/L(brd)'; break;
+    case 'choke_hi':    if(isNaN(cv)){alert('Enter Choke Value.');return;} hc=cv; fml='HC = Choke Value = '+cv; break;
+    case 'choke_lo':    if([svc,A,B].some(isNaN)){alert('Enter SVC, A, B.');return;} hc=svc*A/B; fml='SVC × A/B = '+svc+' × '+A+'/'+B; break;
+    case 'bchoke_hi':   if([cv,H,L].some(isNaN)){alert('Enter Choke, H, L.');return;} hc=cv*2*H/L; fml='Choke × 2 × H/L = '+cv+' × 2 × '+H+'/'+L; break;
+    case 'bchoke_lo':   if([svc,bcla,bclb,bclbh,bclbl].some(isNaN)){alert('Enter all fields.');return;} hc=svc*(bcla/bclb)*(2*bclbh/bclbl); fml='SVC × A/B × 2×H/L'; break;
+    default: return;
+  }
+  document.getElementById('hc-fml').textContent = fml;
+  document.getElementById('hc-ans').textContent = Math.round(hc).toLocaleString()+' lbs';
+  document.getElementById('hc-result').classList.add('show');
+  const s = document.getElementById('hc-status'); s.className='status-bar show safe';
+  s.textContent = '✓ HC = '+Math.round(hc).toLocaleString()+' lbs — Must exceed load weight';
+  gaugeCapacity.hc = hc;
+  showGauge('hc');
+}
+
+// ---- SLING TENSION ----
+function calcST(){
+  const load=g('st-load'), X=g('st-x'), span=g('st-span'), La=g('st-la'), Ha=g('st-ha'), Lb=g('st-lb'), Hb=g('st-hb');
+  if([load,X,span,La,Ha,Lb,Hb].some(isNaN)){ alert('Fill in all fields.'); return; }
+  const Y   = span - X;
+  const ifa = Y/span;
+  const ifb = X/span;
+  const sta = ifa*load*La/Ha;
+  const stb = ifb*load*Lb/Hb;
+  const chk = ifa+ifb;
+  document.getElementById('st-ifa').textContent = ifa.toFixed(3);
+  document.getElementById('st-ifb').textContent = ifb.toFixed(3);
+  const ce = document.getElementById('st-chk');
+  ce.textContent = chk.toFixed(2);
+  ce.className   = 'result-val '+(Math.abs(chk-1)<0.01?'safe':'danger');
+  document.getElementById('st-ta').textContent = Math.round(sta).toLocaleString()+' lbs';
+  document.getElementById('st-tb').textContent = Math.round(stb).toLocaleString()+' lbs';
+  document.getElementById('st-result').classList.add('show');
+  const s = document.getElementById('st-status'); s.classList.add('show');
+  s.className   = 'status-bar show safe';
+  s.textContent = '✓ Max tension: '+Math.round(Math.max(sta,stb)).toLocaleString()+' lbs — Select sling with SVC above this';
+  gaugeCapacity.stA = sta;
+  gaugeCapacity.stB = stb;
+  const gw = document.getElementById('st-gauge');
+  gw.classList.add('show'); gw.style.borderColor='var(--border)';
+  ['st-gfillA','st-gfillB'].forEach(id => { document.getElementById(id).style.width='0%'; });
+  ['st-gpctA','st-gpctB'].forEach(id  => { const el=document.getElementById(id); el.textContent='—'; el.style.color='var(--muted)'; });
+  document.getElementById('st-gtext').textContent = 'Enter SVC from sling tag above';
+}
+
+// ---- TANDEM LIFT ----
+function calcTandem(){
+  const load=g('tl-load'), X=g('tl-x'), Y=g('tl-y');
+  if([load,X,Y].some(isNaN)||load<=0||X<=0||Y<=0){ alert('Enter load weight and both distances.'); return; }
+  const span = X+Y;
+  const netA = (Y/span)*load;
+  const netB = (X/span)*load;
+  tandemLoads.a = netA;
+  tandemLoads.b = netB;
+  document.getElementById('tl-span').textContent = span.toFixed(1)+' ft';
+  document.getElementById('tl-a').textContent    = Math.round(netA).toLocaleString()+' lbs';
+  document.getElementById('tl-b').textContent    = Math.round(netB).toLocaleString()+' lbs';
+  const chkEl = document.getElementById('tl-chk');
+  chkEl.textContent = Math.round(netA+netB).toLocaleString()+' lbs';
+  chkEl.className   = 'result-val '+(Math.abs(netA+netB-load)<1?'safe':'danger');
+  document.getElementById('tl-result').classList.add('show');
+  const s = document.getElementById('tl-status'); s.classList.add('show');
+  if(Math.abs(netA-netB)<1){
+    s.className='status-bar show safe'; s.textContent='✓ EQUAL LOAD — CofG centred between cranes';
+  } else {
+    const heavier = netA>netB ? 'Crane A' : 'Crane B';
+    s.className='status-bar show warn';
+    s.textContent='⚠️ UNEQUAL — '+heavier+' carries more. Confirm within rated capacity.';
+  }
+  const gw = document.getElementById('tl-gauge');
+  gw.classList.add('show'); gw.style.borderColor='var(--border)';
+  ['tl-gfillA','tl-gfillB'].forEach(id => { document.getElementById(id).style.width='0%'; });
+  ['tl-gpctA','tl-gpctB'].forEach(id  => { const el=document.getElementById(id); el.textContent='—'; el.style.color='var(--muted)'; });
+  document.getElementById('tl-gtext').textContent = 'Enter rated capacities above and press CHECK';
+}
+function updateTandemGauge(){
+  if(!tandemLoads.a&&!tandemLoads.b){ alert('Calculate net loads first.'); return; }
+  const capA = parseFloat(document.getElementById('tl-cap-a').value);
+  const capB = parseFloat(document.getElementById('tl-cap-b').value);
+  if(isNaN(capA)||capA<=0||isNaN(capB)||capB<=0){ alert('Enter rated capacity for both cranes.'); return; }
+  const pctA = (tandemLoads.a/capA)*100;
+  const pctB = (tandemLoads.b/capB)*100;
+  renderBar('tl-gfillA','tl-gpctA',pctA);
+  renderBar('tl-gfillB','tl-gpctB',pctB);
+  const worst = Math.max(pctA,pctB);
+  document.getElementById('tl-gtext').textContent = gaugeStatusText(worst);
+  document.getElementById('tl-gauge').style.borderColor = gaugeColor(worst);
+}
+function calcGrossLoad(){
+  if(!tandemLoads.a&&!tandemLoads.b){ alert('Calculate net loads in Part 1 first.'); return; }
+  const hba  = parseFloat(document.getElementById('tl-hba').value)||0;
+  const riga = parseFloat(document.getElementById('tl-riga').value)||0;
+  const hbb  = parseFloat(document.getElementById('tl-hbb').value)||0;
+  const rigb = parseFloat(document.getElementById('tl-rigb').value)||0;
+  document.getElementById('tl-ga').textContent = Math.round(tandemLoads.a+hba+riga).toLocaleString()+' lbs';
+  document.getElementById('tl-gb').textContent = Math.round(tandemLoads.b+hbb+rigb).toLocaleString()+' lbs';
+  document.getElementById('tl-gross-result').classList.add('show');
+}
+function calcLoadChange(){
+  const load=g('lc-load'), X=g('lc-x'), Y=g('lc-y'), Xp=g('lc-xp'), Yp=g('lc-yp');
+  if([load,X,Y,Xp,Yp].some(isNaN)||load<=0){ alert('Enter all five values.'); return; }
+  const origA = (Y/(X+Y))*load;
+  const newA  = (Yp/(Xp+Yp))*load;
+  const delta = newA - origA;
+  const pct   = (delta/origA)*100;
+  document.getElementById('lc-orig').textContent  = Math.round(origA).toLocaleString()+' lbs';
+  document.getElementById('lc-new').textContent   = Math.round(newA).toLocaleString()+' lbs';
+  document.getElementById('lc-delta').textContent = (delta>=0?'+':'')+Math.round(delta).toLocaleString()+' lbs';
+  const pctEl = document.getElementById('lc-pct');
+  pctEl.textContent = (pct>=0?'+':'')+pct.toFixed(1)+'%';
+  pctEl.className   = 'result-val '+(pct>25?'danger':pct>10?'warn':'safe');
+  document.getElementById('lc-result').classList.add('show');
+  const s = document.getElementById('lc-status'); s.classList.add('show');
+  if(pct>30){
+    s.className='status-bar show danger';
+    s.textContent='⛔ CRITICAL — '+pct.toFixed(1)+'% load increase. Crane A likely overloaded.';
+  } else if(pct>10){
+    s.className='status-bar show warn';
+    s.textContent='⚠️ WARNING — '+pct.toFixed(1)+'% increase. Verify Crane A capacity covers new load.';
+  } else {
+    s.className='status-bar show safe';
+    s.textContent='✓ Load change manageable — confirm still within rated capacity.';
+  }
+}
+</script>
+</body>
+</html>
