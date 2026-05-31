@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>LIFTPLAN — Crane Profile Builder</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:        #0a0c0f;
+    --surface:   #12161c;
+    --surface2:  #1a1f28;
+    --border:    #252c38;
+    --border2:   #2e3847;
+    --text:      #e8edf5;
+    --muted:     #6b7a94;
+    --accent:    #f0a500;
+    --accent2:   #e06c00;
+    --ok:        #22c97a;
+    --warn:      #f0a500;
+    --danger:    #e03e3e;
+    --blue:      #3d8ef0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 26px;
+    letter-spacing: 3px;
+    color: var(--accent);
+  }
+  .logo span { color: var(--muted); font-size: 13px; font-family: 'DM Mono', monospace; display: block; letter-spacing: 1px; margin-top: -4px; }
+  .header-actions { display: flex; gap: 10px; }
+
+  /* ── STEPPER ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stepper::-webkit-scrollbar { display: none; }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+  .step-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.3s;
+  }
+  .step-line {
+    width: 32px; height: 1px;
+    background: var(--border2);
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+  .step.active .step-num { border-color: var(--accent); color: var(--accent); background: rgba(240,165,0,0.1); }
+  .step.active .step-label { color: var(--text); }
+  .step.done .step-num { border-color: var(--ok); background: var(--ok); color: var(--bg); }
+  .step.done .step-label { color: var(--ok); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 20px; max-width: 680px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  input[type="text"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+  }
+  input[type="number"] { font-family: 'DM Mono', monospace; }
+  select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a94' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .unit-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── UPLOAD ZONE ── */
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-zone:hover, .upload-zone.drag { border-color: var(--accent); background: rgba(240,165,0,0.04); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-title { font-weight: 600; margin-bottom: 6px; }
+  .upload-sub { font-size: 13px; color: var(--muted); }
+  .upload-preview {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 16px;
+    display: none;
+    max-height: 300px;
+    object-fit: contain;
+    background: var(--surface2);
+  }
+
+  /* ── EXTRACT BUTTON ── */
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { background: var(--accent2); }
+  .btn-primary:disabled { background: var(--border2); color: var(--muted); cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border2);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-ok {
+    background: var(--ok);
+    color: #000;
+  }
+  .btn-sm {
+    padding: 8px 16px;
+    font-size: 13px;
+    width: auto;
+    border-radius: 8px;
+  }
+
+  /* ── SPINNER ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── EXTRACTED DIMS TABLE ── */
+  .dims-grid {
+    display: grid;
+    gap: 2px;
+  }
+  .dim-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--surface2);
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+  .dim-row:hover { background: var(--border); }
+  .dim-name {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .dim-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 5px 10px;
+    width: 110px;
+    text-align: right;
+    outline: none;
+  }
+  .dim-value:focus { border-color: var(--accent); }
+  .dim-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    width: 28px;
+  }
+  .confidence {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .conf-high { background: rgba(34,201,122,0.12); color: var(--ok); }
+  .conf-med  { background: rgba(240,165,0,0.12);  color: var(--warn); }
+  .conf-low  { background: rgba(224,62,62,0.12);  color: var(--danger); }
+
+  /* ── NOTICE BOX ── */
+  .notice {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+  .notice-warn { background: rgba(240,165,0,0.08); border: 1px solid rgba(240,165,0,0.2); color: var(--warn); }
+  .notice-info { background: rgba(61,142,240,0.08); border: 1px solid rgba(61,142,240,0.2); color: var(--blue); }
+  .notice-ok   { background: rgba(34,201,122,0.08); border: 1px solid rgba(34,201,122,0.2); color: var(--ok); }
+  .notice-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── PROFILE SUMMARY ── */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .summary-item {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .summary-key {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .summary-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .summary-val span {
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 3px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── SAVED PROFILES ── */
+  .profile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .profile-card:hover { border-color: var(--accent); }
+  .profile-card-info {}
+  .profile-card-name { font-weight: 600; margin-bottom: 4px; }
+  .profile-card-meta { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .profile-card-actions { display: flex; gap: 8px; }
+  .icon-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.4; }
+  .empty-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .empty-sub { font-size: 14px; line-height: 1.5; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    display: flex;
+    gap: 12px;
+    padding: 20px;
+    max-width: 680px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { border-color: var(--ok); color: var(--ok); }
+  .toast.err { border-color: var(--danger); color: var(--danger); }
+
+  /* ── API KEY SETUP ── */
+  .api-notice {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .api-notice-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .api-notice-text strong { color: var(--text); }
+
+  /* responsive */
+  @media (max-width: 400px) {
+    .field-row, .field-row-3 { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">LIFTPLAN <span>Profile Builder v0.1</span></div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" onclick="showPanel('saved')">📋 Profiles</button>
+  </div>
+</header>
+
+<!-- STEPPER -->
+<div class="stepper" id="stepper">
+  <div class="step active" id="step-1">
+    <div class="step-num">1</div>
+    <div class="step-label">Crane Info</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step-2">
+    <div class="step-num">2</div>
+    <div class="step-label">Dimensions</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step-3">
+    <div class="step-num">3</div>
+    <div class="step-label">Confirm</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step-4">
+    <div class="step-num">4</div>
+    <div class="step-label">Save</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 1 — CRANE INFO
+══════════════════════════════════════════ -->
+<div class="panel active" id="panel-1">
+  <div class="section-label">Step 1 — Crane Information</div>
+
+  <div class="card">
+    <div class="card-title">Basic Details</div>
+    <div class="field">
+      <label>Profile Name</label>
+      <input type="text" id="p-name" placeholder="e.g. Grove RT540E — Site A">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Crane Type</label>
+        <select id="p-type">
+          <option value="">Select type…</option>
+          <option value="boom_truck">Boom Truck</option>
+          <option value="carry_deck">Carry Deck</option>
+          <option value="rt">Rough Terrain (RT)</option>
+          <option value="at">All-Terrain (AT)</option>
+          <option value="spider">Spider Crane</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Make / Model</label>
+        <input type="text" id="p-model" placeholder="e.g. Grove RT540E">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Serial Number</label>
+        <input type="text" id="p-serial" placeholder="Optional">
+      </div>
+      <div class="field">
+        <label>Unit / Fleet #</label>
+        <input type="text" id="p-unit" placeholder="Optional">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Capacity & Configuration</div>
+    <div class="field-row">
+      <div class="field">
+        <label>Max Rated Capacity</label>
+        <input type="number" id="p-capacity" placeholder="0">
+        <div class="unit-tag">lbs</div>
+      </div>
+      <div class="field">
+        <label>Max Boom Length</label>
+        <input type="number" id="p-boomlen" placeholder="0">
+        <div class="unit-tag">ft</div>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Parts of Line (max)</label>
+        <select id="p-pol">
+          <option value="1">1 part</option>
+          <option value="2">2 parts</option>
+          <option value="3">3 parts</option>
+          <option value="4" selected>4 parts</option>
+          <option value="6">6 parts</option>
+          <option value="8">8 parts</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Single Line Pull</label>
+        <input type="number" id="p-linepull" placeholder="0">
+        <div class="unit-tag">lbs per part</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-primary" onclick="goStep(2)">Next — Upload Dimensions →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 2 — DIMENSIONS UPLOAD + EXTRACT
+══════════════════════════════════════════ -->
+<div class="panel" id="panel-2">
+  <div class="section-label">Step 2 — Crane Dimensions</div>
+
+  <!-- API Key input (stored locally, never sent anywhere except Google) -->
+  <div class="api-notice">
+    <div style="font-size:22px; margin-top:2px;">🔑</div>
+    <div class="api-notice-text">
+      <strong>Google Gemini API Key required for AI extraction.</strong><br>
+      Stored locally on this device only. Get a free key at <a href="https://aistudio.google.com" target="_blank" style="color:var(--accent)">aistudio.google.com</a>
+    </div>
+  </div>
+  <div class="field" style="margin-bottom:20px;">
+    <label>Gemini API Key</label>
+    <input type="password" id="api-key" placeholder="AIza…" oninput="saveApiKey()" autocomplete="off" autocorrect="off" spellcheck="false">
+  </div>
+
+  <div class="card">
+    <div class="card-title">Dimensions Drawing</div>
+    <div class="notice notice-info">
+      <span class="notice-icon">📐</span>
+      <span>Photo the crane's dimensions sheet from the spec book or CAD drawing. Ensure all dimension lines and numbers are visible and in focus.</span>
+    </div>
+
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" accept="image/*" id="file-input" onchange="handleFile(event)">
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Tap to photo or upload</div>
+      <div class="upload-sub">JPG, PNG, HEIC — any angle, AI handles it</div>
+    </div>
+    <img id="preview-img" class="upload-preview" alt="Drawing preview">
+  </div>
+
+  <button class="btn btn-primary" id="extract-btn" disabled onclick="extractDimensions()">
+    Extract Dimensions with AI
+  </button>
+
+  <!-- RESULTS appear here -->
+  <div id="extract-results" style="display:none; margin-top:20px;">
+    <div class="notice notice-warn" id="low-conf-notice" style="display:none;">
+      <span class="notice-icon">⚠️</span>
+      <span>Some values were low-confidence. Review highlighted fields carefully before continuing.</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Extracted Dimensions — Review &amp; Correct</div>
+      <div class="dims-grid" id="dims-grid"></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+    <button class="btn btn-primary" id="dims-next-btn" disabled onclick="goStep(3)">Review Profile →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 3 — CONFIRM / SUMMARY
+══════════════════════════════════════════ -->
+<div class="panel" id="panel-3">
+  <div class="section-label">Step 3 — Confirm Profile</div>
+
+  <div class="notice notice-warn">
+    <span class="notice-icon">⚠️</span>
+    <span>Verify all values against the physical spec sheet before saving. This profile will be used for lift calculations.</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Crane Info</div>
+    <div class="summary-grid" id="summary-info"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Physical Dimensions</div>
+    <div class="summary-grid" id="summary-dims"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Capacity</div>
+    <div class="summary-grid" id="summary-cap"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+    <button class="btn btn-ok" onclick="saveProfile()">✓ Save Profile</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 4 — SAVED
+══════════════════════════════════════════ -->
+<div class="panel" id="panel-saved">
+  <div class="section-label">Saved Crane Profiles</div>
+  <div id="profiles-list"></div>
+  <div class="bottom-nav">
+    <button class="btn btn-primary" onclick="goStep(1)">+ New Profile</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentStep = 1;
+let uploadedImageB64 = null;
+let extractedDims = {};
+
+// Dimension definitions — what we ask Claude to find
+const DIM_DEFS = [
+  { key: 'overall_length',    label: 'Overall Length',          unit: 'mm', desc: 'Total crane length bumper to bumper' },
+  { key: 'overall_width',     label: 'Overall Width',           unit: 'mm', desc: 'Widest point of machine' },
+  { key: 'overall_height',    label: 'Overall Height (travel)', unit: 'mm', desc: 'Height in travel position' },
+  { key: 'wheelbase',         label: 'Wheelbase',               unit: 'mm', desc: 'Distance between front and rear axles' },
+  { key: 'front_overhang',    label: 'Front Overhang',          unit: 'mm', desc: 'Front bumper to front axle' },
+  { key: 'rear_overhang',     label: 'Rear Overhang',           unit: 'mm', desc: 'Rear axle to rear bumper' },
+  { key: 'tail_swing_radius', label: 'Tail Swing Radius',       unit: 'mm', desc: 'Counterweight swing arc radius' },
+  { key: 'boom_pivot_x',      label: 'Boom Pivot — Longitudinal', unit: 'mm', desc: 'Distance from front of machine to boom foot' },
+  { key: 'boom_pivot_height', label: 'Boom Pivot Height',       unit: 'mm', desc: 'Height of boom foot above ground' },
+  { key: 'outrigger_spread',  label: 'Max Outrigger Spread',    unit: 'mm', desc: 'Full outrigger extension width' },
+  { key: 'outrigger_base',    label: 'Outrigger Base Length',   unit: 'mm', desc: 'Front to rear outrigger distance' },
+  { key: 'ground_clearance',  label: 'Ground Clearance',        unit: 'mm', desc: 'Minimum frame to ground' },
+];
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goStep(n) {
+  if (n === 1 && !validateStep1()) return;
+
+  // hide all panels
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+  if (n === 'saved') {
+    document.getElementById('panel-saved').classList.add('active');
+    renderProfiles();
+    return;
+  }
+
+  currentStep = n;
+  document.getElementById('panel-' + n).classList.add('active');
+
+  // update stepper
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('step-' + i);
+    if (!el) continue;
+    el.classList.remove('active', 'done');
+    if (i < n) el.classList.add('done');
+    else if (i === n) el.classList.add('active');
+  }
+
+  if (n === 3) buildSummary();
+  window.scrollTo(0, 0);
+}
+
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  renderProfiles();
+}
+
+// ═══════════════════════════════════════════
+// VALIDATION
+// ═══════════════════════════════════════════
+function validateStep1() {
+  const name = document.getElementById('p-name').value.trim();
+  const type = document.getElementById('p-type').value;
+  if (!name) { showToast('Enter a profile name', 'err'); return false; }
+  if (!type) { showToast('Select a crane type', 'err'); return false; }
+  return true;
+}
+
+// ═══════════════════════════════════════════
+// FILE UPLOAD
+// ═══════════════════════════════════════════
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const result = ev.target.result;
+    uploadedImageB64 = result.split(',')[1];
+    const preview = document.getElementById('preview-img');
+    preview.src = result;
+    preview.style.display = 'block';
+    document.getElementById('extract-btn').disabled = false;
+    document.getElementById('extract-results').style.display = 'none';
+    document.getElementById('dims-next-btn').disabled = true;
+  };
+  reader.readAsDataURL(file);
+}
+
+// drag/drop
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag'));
+uz.addEventListener('drop', e => {
+  e.preventDefault(); uz.classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) { const dt = new DataTransfer(); dt.items.add(f); document.getElementById('file-input').files = dt.files; handleFile({ target: { files: dt.files } }); }
+});
+
+// ═══════════════════════════════════════════
+// API KEY
+// ═══════════════════════════════════════════
+function saveApiKey() {
+  localStorage.setItem('lp_api_key', document.getElementById('api-key').value.trim());
+}
+function loadApiKey() {
+  const k = localStorage.getItem('lp_api_key') || '';
+  document.getElementById('api-key').value = k;
+}
+
+// ═══════════════════════════════════════════
+// AI EXTRACTION
+// ═══════════════════════════════════════════
+async function extractDimensions() {
+  const apiKey = document.getElementById('api-key').value.trim();
+  if (!apiKey) { showToast('Enter your API key first', 'err'); return; }
+  if (!uploadedImageB64) { showToast('Upload an image first', 'err'); return; }
+
+  const btn = document.getElementById('extract-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Analysing drawing…';
+
+  const craneType = document.getElementById('p-type').value;
+  const craneModel = document.getElementById('p-model').value || 'unknown model';
+
+  const prompt = `You are a crane engineering assistant. Extract physical dimensions from this crane dimensions drawing.
+
+Extract ONLY dimensions that are clearly visible and labelled. For each dimension provide:
+- value: numeric only (no units)
+- unit: as shown in drawing (mm, m, ft, in)
+- confidence: HIGH (clearly labelled) | MEDIUM (inferred) | LOW (estimated/unclear)
+
+Respond ONLY with valid JSON, no preamble, no markdown fences. Use null for any dimension not visible.
+Required format:
+{
+  "overall_length":    { "value": null, "unit": "mm", "confidence": "LOW" },
+  "overall_width":     { "value": null, "unit": "mm", "confidence": "LOW" },
+  "overall_height":    { "value": null, "unit": "mm", "confidence": "LOW" },
+  "wheelbase":         { "value": null, "unit": "mm", "confidence": "LOW" },
+  "front_overhang":    { "value": null, "unit": "mm", "confidence": "LOW" },
+  "rear_overhang":     { "value": null, "unit": "mm", "confidence": "LOW" },
+  "tail_swing_radius": { "value": null, "unit": "mm", "confidence": "LOW" },
+  "boom_pivot_x":      { "value": null, "unit": "mm", "confidence": "LOW" },
+  "boom_pivot_height": { "value": null, "unit": "mm", "confidence": "LOW" },
+  "outrigger_spread":  { "value": null, "unit": "mm", "confidence": "LOW" },
+  "outrigger_base":    { "value": null, "unit": "mm", "confidence": "LOW" },
+  "ground_clearance":  { "value": null, "unit": "mm", "confidence": "LOW" }
+}
+This is a ${craneType.replace('_',' ')} crane (${craneModel}). Extract all visible dimensions now.`;
+
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { inline_data: { mime_type: 'image/jpeg', data: uploadedImageB64 } },
+              { text: prompt }
+            ]
+          }],
+          generationConfig: { temperature: 0.1, maxOutputTokens: 1000 }
+        })
+      }
+    );
+
+    const data = await resp.json();
+
+    if (data.error) {
+      showToast('API error: ' + data.error.message, 'err');
+      btn.disabled = false;
+      btn.innerHTML = 'Extract Dimensions with AI';
+      return;
+    }
+
+    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const clean = raw.replace(/```json|```/g, '').trim();
+    extractedDims = JSON.parse(clean);
+
+    renderDimsGrid(extractedDims);
+    document.getElementById('extract-results').style.display = 'block';
+    document.getElementById('dims-next-btn').disabled = false;
+    btn.innerHTML = '✓ Re-extract';
+    btn.disabled = false;
+
+    // check for any low confidence
+    const hasLow = Object.values(extractedDims).some(d => d && d.confidence === 'LOW');
+    document.getElementById('low-conf-notice').style.display = hasLow ? 'flex' : 'none';
+
+    showToast('Dimensions extracted — review carefully', 'ok');
+
+  } catch (err) {
+    showToast('Extraction failed — check API key', 'err');
+    console.error(err);
+    btn.disabled = false;
+    btn.innerHTML = 'Extract Dimensions with AI';
+  }
+}
+
+// ═══════════════════════════════════════════
+// RENDER DIMS GRID
+// ═══════════════════════════════════════════
+function renderDimsGrid(dims) {
+  const grid = document.getElementById('dims-grid');
+  grid.innerHTML = '';
+
+  DIM_DEFS.forEach(def => {
+    const d = dims[def.key];
+    const val = d?.value ?? '';
+    const conf = d?.confidence || 'LOW';
+    const confClass = conf === 'HIGH' ? 'conf-high' : conf === 'MEDIUM' ? 'conf-med' : 'conf-low';
+    const confIcon = conf === 'HIGH' ? '✓' : conf === 'MEDIUM' ? '~' : '?';
+
+    const row = document.createElement('div');
+    row.className = 'dim-row';
+    row.innerHTML = `
+      <div>
+        <div class="dim-name">${def.label}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px;">${def.desc}</div>
+      </div>
+      <input class="dim-value" type="number" id="dim-${def.key}" value="${val}" placeholder="—"
+             onchange="updateDim('${def.key}', this.value)">
+      <div>
+        <div class="dim-unit">${def.unit}</div>
+        <div class="confidence ${confClass}" style="margin-top:4px;">${confIcon} ${conf}</div>
+      </div>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+function updateDim(key, val) {
+  if (!extractedDims[key]) extractedDims[key] = { unit: 'mm', confidence: 'HIGH' };
+  extractedDims[key].value = val ? parseFloat(val) : null;
+  extractedDims[key].confidence = 'HIGH'; // user-verified
+}
+
+// ═══════════════════════════════════════════
+// SUMMARY
+// ═══════════════════════════════════════════
+function buildSummary() {
+  // Info
+  const infoGrid = document.getElementById('summary-info');
+  infoGrid.innerHTML = summItem('Name', document.getElementById('p-name').value)
+    + summItem('Type', document.getElementById('p-type').options[document.getElementById('p-type').selectedIndex].text)
+    + summItem('Make / Model', document.getElementById('p-model').value || '—')
+    + summItem('Serial', document.getElementById('p-serial').value || '—');
+
+  // Dims
+  const dimsGrid = document.getElementById('summary-dims');
+  dimsGrid.innerHTML = DIM_DEFS.map(def => {
+    const d = extractedDims[def.key];
+    const val = d?.value != null ? d.value + ' mm' : '—';
+    return summItem(def.label, val);
+  }).join('');
+
+  // Cap
+  const capGrid = document.getElementById('summary-cap');
+  capGrid.innerHTML = summItem('Max Capacity', (document.getElementById('p-capacity').value || '—') + ' lbs')
+    + summItem('Max Boom', (document.getElementById('p-boomlen').value || '—') + ' ft')
+    + summItem('Max Parts of Line', document.getElementById('p-pol').value)
+    + summItem('Single Line Pull', (document.getElementById('p-linepull').value || '—') + ' lbs');
+}
+
+function summItem(key, val) {
+  return `<div class="summary-item"><div class="summary-key">${key}</div><div class="summary-val">${val}</div></div>`;
+}
+
+// ═══════════════════════════════════════════
+// SAVE / LOAD PROFILES
+// ═══════════════════════════════════════════
+function saveProfile() {
+  const profile = {
+    id: Date.now(),
+    name: document.getElementById('p-name').value.trim(),
+    type: document.getElementById('p-type').value,
+    typeLabel: document.getElementById('p-type').options[document.getElementById('p-type').selectedIndex].text,
+    model: document.getElementById('p-model').value,
+    serial: document.getElementById('p-serial').value,
+    unit: document.getElementById('p-unit').value,
+    capacity: parseFloat(document.getElementById('p-capacity').value) || null,
+    boomLength: parseFloat(document.getElementById('p-boomlen').value) || null,
+    partsOfLine: parseInt(document.getElementById('p-pol').value),
+    linePull: parseFloat(document.getElementById('p-linepull').value) || null,
+    dimensions: extractedDims,
+    savedAt: new Date().toISOString()
+  };
+
+  const profiles = getProfiles();
+  profiles.push(profile);
+  localStorage.setItem('lp_profiles', JSON.stringify(profiles));
+
+  showToast('Profile saved ✓', 'ok');
+
+  // advance to step 4 (done state)
+  goStep(4);
+}
+
+function getProfiles() {
+  try { return JSON.parse(localStorage.getItem('lp_profiles') || '[]'); }
+  catch { return []; }
+}
+
+function deleteProfile(id) {
+  const profiles = getProfiles().filter(p => p.id !== id);
+  localStorage.setItem('lp_profiles', JSON.stringify(profiles));
+  renderProfiles();
+  showToast('Profile deleted', 'err');
+}
+
+function renderProfiles() {
+  const list = document.getElementById('profiles-list');
+  const profiles = getProfiles();
+
+  if (!profiles.length) {
+    list.innerHTML = `<div class="empty">
+      <div class="empty-icon">🏗️</div>
+      <div class="empty-title">No profiles yet</div>
+      <div class="empty-sub">Build your first crane profile to get started.</div>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = profiles.map(p => {
+    const date = new Date(p.savedAt).toLocaleDateString();
+    const dims = p.dimensions || {};
+    const ol = dims.overall_length?.value ? (dims.overall_length.value / 1000).toFixed(2) + 'm' : '—';
+    const ts = dims.tail_swing_radius?.value ? (dims.tail_swing_radius.value / 1000).toFixed(2) + 'm' : '—';
+    return `<div class="profile-card">
+      <div class="profile-card-info">
+        <div class="profile-card-name">${p.name}</div>
+        <div class="profile-card-meta">${p.typeLabel} · ${p.model || 'No model'} · Saved ${date}</div>
+        <div class="profile-card-meta" style="margin-top:4px;">Length ${ol} · Tail swing ${ts} · ${p.capacity ? (p.capacity/2000).toFixed(0)+'T' : '—'} cap</div>
+      </div>
+      <div class="profile-card-actions">
+        <button class="icon-btn" onclick="deleteProfile(${p.id})" title="Delete">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// STEP 4 — DONE STATE
+// ═══════════════════════════════════════════
+// Hijack panel-4 as done screen
+const panel4 = document.getElementById('panel-4') || (() => {
+  const d = document.createElement('div');
+  d.className = 'panel';
+  d.id = 'panel-4';
+  document.body.insertBefore(d, document.querySelector('.toast'));
+  return d;
+})();
+
+panel4.innerHTML = `
+  <div style="text-align:center; padding: 60px 20px;">
+    <div style="font-size:64px; margin-bottom:20px;">✅</div>
+    <div style="font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:2px; color:var(--ok); margin-bottom:12px;">Profile Saved</div>
+    <div style="color:var(--muted); font-size:15px; line-height:1.6; margin-bottom:40px;">This crane profile is saved on your device.<br>It will be available for load chart calculations in the next module.</div>
+    <div style="display:flex; flex-direction:column; gap:12px; max-width:340px; margin:0 auto;">
+      <button class="btn btn-primary" onclick="resetForm()">+ Build Another Profile</button>
+      <button class="btn btn-ghost" onclick="showPanel('saved')">View All Profiles</button>
+    </div>
+  </div>
+`;
+
+function resetForm() {
+  document.getElementById('p-name').value = '';
+  document.getElementById('p-type').value = '';
+  document.getElementById('p-model').value = '';
+  document.getElementById('p-serial').value = '';
+  document.getElementById('p-unit').value = '';
+  document.getElementById('p-capacity').value = '';
+  document.getElementById('p-boomlen').value = '';
+  document.getElementById('p-linepull').value = '';
+  document.getElementById('preview-img').style.display = 'none';
+  document.getElementById('preview-img').src = '';
+  document.getElementById('extract-results').style.display = 'none';
+  document.getElementById('extract-btn').disabled = true;
+  document.getElementById('dims-next-btn').disabled = true;
+  document.getElementById('extract-btn').innerHTML = 'Extract Dimensions with AI';
+  uploadedImageB64 = null;
+  extractedDims = {};
+  goStep(1);
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type = 'ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+loadApiKey();
+</script>
+</body>
+</html>
