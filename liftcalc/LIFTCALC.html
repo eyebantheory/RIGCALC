@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LIFTCALC — Load Chart Calculator</title>
+
+<!-- iOS Add to Home Screen support -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LIFTCALC">
+<meta name="theme-color" content="#002D74">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png" type="image/png">
+<style>
+  :root {
+    --midnight: #002D74;
+    --sky: #005CB9;
+    --ook: #00A0DF;
+    --gold: #C8972B;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --muted: #6B7A99;
+    --border: #D0D9E8;
+    --green: #1B7A3E;
+    --green-bg: #E6F4EC;
+    --red: #B91C1C;
+    --red-bg: #FEF2F2;
+    --warning-bg: #FFFBEB;
+    --warning: #D97706;
+    --col-work: #002D74;
+    --col-ded: #005CB9;
+    --col-pull: #C8972B;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,45,116,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--midnight);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .logo {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .logo span { color: var(--ook); }
+
+  .logo-sub {
+    font-size: 11px;
+    color: #90BDDE;
+    font-weight: normal;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .main {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+  }
+
+  .progress-step {
+    flex: 1;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+
+  .progress-step.active { background: var(--ook); }
+  .progress-step.done { background: var(--sky); }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .step-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--midnight);
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-badge.done {
+    background: var(--ook);
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--midnight);
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Flow selector */
+  .flow-selector {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .flow-btn {
+    padding: 14px 10px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    font-family: Arial, sans-serif;
+  }
+
+  .flow-btn:hover { border-color: var(--sky); background: var(--bg); }
+
+  .flow-btn.selected {
+    border-color: var(--midnight);
+    background: var(--midnight);
+    color: #fff;
+  }
+
+  .flow-btn .flow-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+  .flow-btn .flow-label { font-size: 13px; font-weight: bold; }
+  .flow-btn .flow-desc { font-size: 11px; opacity: 0.7; margin-top: 2px; }
+
+  /* Input groups */
+  .input-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--midnight);
+    margin-bottom: 6px;
+  }
+
+  label .req { color: var(--ook); margin-left: 2px; }
+
+  input[type=number], input[type=text], select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: var(--text);
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  input[type=number]:focus, input[type=text]:focus, select:focus {
+    outline: none;
+    border-color: var(--sky);
+  }
+
+  .input-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* Deduction rows */
+  .deduction-row {
+    display: grid;
+    grid-template-columns: 1fr auto 80px;
+    gap: 8px;
+    align-items: end;
+    margin-bottom: 10px;
+  }
+
+  .deduction-row label { margin-bottom: 0; }
+
+  .asterisk-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .asterisk-toggle span {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .toggle-btn {
+    width: 44px;
+    height: 28px;
+    border-radius: 14px;
+    border: 2px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    font-family: Arial, sans-serif;
+  }
+
+  .toggle-btn.on {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .toggle-btn::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    top: 3px;
+    left: 3px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .toggle-btn.on::after { left: 19px; }
+
+  .deduction-label {
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--gold);
+    text-align: center;
+  }
+
+  /* Add deduction button */
+  .add-btn {
+    width: 100%;
+    padding: 10px;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--sky);
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+    font-family: Arial, sans-serif;
+    transition: all 0.2s;
+  }
+
+  .add-btn:hover { border-color: var(--sky); background: var(--bg); }
+
+  .remove-btn {
+    padding: 8px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    border-radius: 4px;
+  }
+
+  .remove-btn:hover { color: var(--red); }
+
+  /* Site restriction toggle */
+  .restriction-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .restriction-toggle.active {
+    border-color: var(--gold);
+    background: var(--warning-bg);
+  }
+
+  .restriction-toggle .big-toggle {
+    width: 48px;
+    height: 28px;
+    border-radius: 14px;
+    background: var(--border);
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .restriction-toggle.active .big-toggle { background: var(--gold); }
+
+  .restriction-toggle .big-toggle::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #fff;
+    top: 4px;
+    left: 4px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+
+  .restriction-toggle.active .big-toggle::after { left: 24px; }
+
+  /* Calculate button */
+  .calc-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--midnight);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 17px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    margin-top: 8px;
+    letter-spacing: 1px;
+    transition: background 0.2s;
+  }
+
+  .calc-btn:hover { background: var(--sky); }
+  .calc-btn:active { background: var(--ook); }
+
+  /* Results */
+  .results-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-top: 20px;
+    display: none;
+  }
+
+  .results-card.show { display: block; }
+
+  .results-header {
+    background: var(--midnight);
+    padding: 14px 20px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* 3-column table */
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
+  .col-header {
+    padding: 10px 8px;
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .col-work .col-header { background: var(--midnight); color: #fff; }
+  .col-ded .col-header { background: var(--sky); color: #fff; }
+  .col-pull .col-header { background: var(--col-pull); color: #fff; }
+
+  .col-body {
+    padding: 12px 10px;
+    min-height: 180px;
+    border-top: 1px solid var(--border);
+  }
+
+  .col-work .col-body { border-left: 3px solid var(--midnight); }
+  .col-ded .col-body { border-left: 3px solid var(--sky); }
+  .col-pull .col-body { border-left: 3px solid var(--col-pull); }
+
+  .col-line {
+    font-size: 13px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    line-height: 1.4;
+  }
+
+  .col-line:last-child { border-bottom: none; }
+  .col-line.asterisk { color: var(--col-pull); font-weight: bold; }
+  .col-line.total { font-weight: bold; color: var(--midnight); background: #EEF2FA; padding: 6px 4px; border-radius: 4px; margin-top: 4px; }
+  .col-line.answer { font-weight: bold; font-size: 15px; color: var(--green); background: var(--green-bg); padding: 8px 6px; border-radius: 6px; margin-top: 6px; border: 1px solid #A7D9B8; }
+  .col-line.limit { font-weight: bold; font-size: 15px; color: var(--red); background: var(--red-bg); padding: 8px 6px; border-radius: 6px; margin-top: 6px; border: 1px solid #FCA5A5; }
+  .col-line.warning { color: var(--warning); font-weight: bold; }
+
+  /* Summary boxes */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 16px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .summary-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .summary-box .s-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .summary-box .s-value {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--midnight);
+  }
+
+  .summary-box.highlight { background: var(--midnight); border-color: var(--midnight); }
+  .summary-box.highlight .s-label { color: #90BDDE; }
+  .summary-box.highlight .s-value { color: #fff; }
+  .summary-box.green { background: var(--green-bg); border-color: #A7D9B8; }
+  .summary-box.green .s-value { color: var(--green); }
+  .summary-box.red-box { background: var(--red-bg); border-color: #FCA5A5; }
+  .summary-box.red-box .s-value { color: var(--red); }
+  .summary-box.gold { background: var(--warning-bg); border-color: #FCD34D; }
+  .summary-box.gold .s-value { color: var(--warning); }
+
+  /* Flags */
+  .flag {
+    margin: 12px 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .flag.green { background: var(--green-bg); color: var(--green); border: 1px solid #A7D9B8; }
+  .flag.red { background: var(--red-bg); color: var(--red); border: 1px solid #FCA5A5; }
+  .flag.gold { background: var(--warning-bg); color: var(--warning); border: 1px solid #FCD34D; }
+
+  /* Reset button */
+  .reset-btn {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { border-color: var(--sky); color: var(--sky); }
+
+  .hidden { display: none !important; }
+
+  /* Deduction row name field smaller */
+  .ded-name { font-size: 14px !important; padding: 10px 10px !important; }
+
+  /* Section divider */
+  .section-divider {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin: 16px 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Print button */
+  .print-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--sky);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: bold;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: var(--midnight); }
+
+  /* Print styles */
+  @media print {
+    @page { margin: 15mm; size: A4; }
+
+    body { background: #fff !important; }
+    header, .progress-bar, #step1, #step2, #step3, #step4,
+    .reset-btn, .print-btn, .calc-btn { display: none !important; }
+
+    .main { max-width: 100%; padding: 0; }
+
+    .results-card {
+      display: block !important;
+      box-shadow: none !important;
+      border: 1px solid #ccc;
+    }
+
+    .print-header {
+      display: flex !important;
+    }
+
+    .flag { break-inside: avoid; }
+    .three-col { break-inside: avoid; }
+    .summary-grid { break-inside: avoid; }
+  }
+
+  /* Print header — hidden on screen, shown on print */
+  .print-header {
+    display: none;
+    background: #002D74;
+    color: #fff;
+    padding: 14px 20px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0;
+  }
+
+  .print-header .ph-left .ph-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  .print-header .ph-left .ph-sub {
+    font-size: 11px;
+    color: #90BDDE;
+    letter-spacing: 1px;
+  }
+
+  @media (max-width: 400px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .flow-selector { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">LIFT<span>CALC</span></div>
+    <div class="logo-sub">Load Chart Calculator</div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Progress -->
+  <div class="progress-bar" id="progressBar">
+    <div class="progress-step active" id="ps1"></div>
+    <div class="progress-step" id="ps2"></div>
+    <div class="progress-step" id="ps3"></div>
+    <div class="progress-step" id="ps4"></div>
+    <div class="progress-step hidden" id="ps5"></div>
+  </div>
+
+  <!-- Step 1: Flow -->
+  <div class="card" id="step1">
+    <div class="card-header">
+      <div class="step-badge" id="b1">1</div>
+      <div>
+        <div class="card-title">What are you calculating?</div>
+        <div class="card-sub">Choose your calculation type</div>
+      </div>
+    </div>
+    <div class="flow-selector">
+      <button class="flow-btn" id="flowNC" onclick="selectFlow('NC')">
+        <span class="flow-icon">⬇️</span>
+        <div class="flow-label">Net Capacity</div>
+        <div class="flow-desc">Known boom & radius</div>
+      </button>
+      <button class="flow-btn" id="flowMR" onclick="selectFlow('MR')">
+        <span class="flow-icon">↔️</span>
+        <div class="flow-label">Max Radius</div>
+        <div class="flow-desc">Known net load</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2: GC + Net Load -->
+  <div class="card hidden" id="step2">
+    <div class="card-header">
+      <div class="step-badge" id="b2">2</div>
+      <div>
+        <div class="card-title">Crane Configuration</div>
+        <div class="card-sub">Enter crane details and values from your load chart</div>
+      </div>
+    </div>
+
+    <div class="section-divider">Crane Details</div>
+
+    <div class="input-group">
+      <label>Crane Name</label>
+      <input type="text" id="craneName" placeholder="e.g. Demag AC 250-6">
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div class="input-group">
+        <label>Boom Length</label>
+        <input type="text" id="boomLength" placeholder="e.g. 189.3 ft">
+      </div>
+      <div class="input-group">
+        <label>Radius</label>
+        <input type="text" id="radius" placeholder="e.g. 80 ft">
+      </div>
+      <div class="input-group">
+        <label>Counterweight</label>
+        <input type="text" id="cwt" placeholder="e.g. 33,100 lbs">
+      </div>
+      <div class="input-group">
+        <label>Outrigger Spread</label>
+        <input type="text" id="spread" placeholder="e.g. Full / 50% / On rubber">
+      </div>
+    </div>
+
+    <div class="section-divider">Load Chart Values</div>
+
+    <div class="input-group" id="gcGroup">
+      <label>Gross Capacity (GC) <span class="req">*</span></label>
+      <input type="number" id="gc" placeholder="e.g. 18500" inputmode="numeric">
+      <div class="input-hint">Look this up from your load chart for your boom length and radius</div>
+    </div>
+
+    <div class="input-group" id="nlGroup">
+      <label id="nlLabel">Net Load (NL) <span class="req">*</span></label>
+      <input type="number" id="nl" placeholder="e.g. 5000" inputmode="numeric">
+      <div class="input-hint" id="nlHint">The actual weight of the load being lifted</div>
+    </div>
+
+    <div class="input-group hidden" id="nlNCDisplayNote">
+      <div class="input-hint">Net Load isn't needed here — we're solving for how much this configuration can lift.</div>
+    </div>
+
+    <div class="input-group hidden" id="gcMRDisplayNote">
+      <div class="input-hint">You'll enter Gross Capacity (GC) in the next step, after we tell you what value to look for on the chart.</div>
+    </div>
+
+    <div class="section-divider">Hoist / Line Pull</div>
+
+    <div class="input-group">
+      <label>Single Line Pull <span class="req">*</span></label>
+      <input type="number" id="slp" placeholder="e.g. 17000" inputmode="numeric">
+      <div class="input-hint">Max line pull for one part of line on your hoist</div>
+    </div>
+
+    <div class="input-group">
+      <label>Parts of Line <span class="req">*</span></label>
+      <input type="number" id="pol" placeholder="e.g. 2" inputmode="numeric" min="1" max="14">
+      <div class="input-hint">Number of parts of line currently reeved</div>
+    </div>
+  </div>
+
+  <!-- Step 3: Deductions -->
+  <div class="card hidden" id="step3">
+    <div class="card-header">
+      <div class="step-badge" id="b3">3</div>
+      <div>
+        <div class="card-title">Deductions</div>
+        <div class="card-sub">Enter all below-hook and mounted equipment — toggle * for items on the hook</div>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr auto 80px; gap:8px; margin-bottom:6px;">
+      <div style="font-size:11px; color:var(--muted); font-weight:bold;">ITEM</div>
+      <div style="font-size:11px; color:var(--muted); font-weight:bold; text-align:center;">ON HOOK *</div>
+      <div style="font-size:11px; color:var(--muted); font-weight:bold; text-align:center;">WEIGHT</div>
+    </div>
+
+    <div id="deductionRows"></div>
+
+    <button class="add-btn" onclick="addDeduction()">+ Add Deduction Item</button>
+  </div>
+
+  <!-- Step 4: Site Restriction -->
+  <div class="card hidden" id="step4">
+    <div class="card-header">
+      <div class="step-badge" id="b4">4</div>
+      <div>
+        <div class="card-title">Site Restriction</div>
+        <div class="card-sub">Optional — only if a site restriction applies</div>
+      </div>
+    </div>
+
+    <div class="restriction-toggle" id="restrictionToggle" onclick="toggleRestriction()">
+      <div class="big-toggle"></div>
+      <div>
+        <div style="font-size:14px; font-weight:bold;">Site restriction applies</div>
+        <div style="font-size:12px; color:var(--muted);">Toggle on to enter restriction %</div>
+      </div>
+    </div>
+
+    <div id="restrictionInput" class="hidden">
+      <div class="input-group">
+        <label>Site Restriction %</label>
+        <input type="number" id="siteRestriction" placeholder="e.g. 75" min="1" max="100" inputmode="numeric">
+        <div class="input-hint">Enter as a whole number (e.g. 75 for 75%)</div>
+      </div>
+    </div>
+
+    <button class="calc-btn" id="calcBtn" onclick="calculate()">⚡  CALCULATE</button>
+  </div>
+
+  <!-- Step 5: Find Your Radius (Max Radius flow only) -->
+  <div class="card hidden" id="step5">
+    <div class="card-header">
+      <div class="step-badge" id="b5">5</div>
+      <div>
+        <div class="card-title">Find Your Radius</div>
+        <div class="card-sub">Scan your load chart, then enter the GC you find</div>
+      </div>
+    </div>
+
+    <div class="section-divider">Gross Load</div>
+    <div id="glBreakdown" style="font-size:14px; line-height:1.8; color:var(--text); margin-bottom:16px;"></div>
+
+    <div id="magicNumberDisplay" class="flag gold hidden">
+      <div id="magicNumberValue" style="line-height:1.8;"></div>
+    </div>
+
+    <div id="findGCInstruction" class="flag green hidden"></div>
+
+    <div class="section-divider">Chart Lookup</div>
+    <div class="input-group">
+      <label>Gross Capacity Found on Chart <span class="req">*</span></label>
+      <input type="number" id="gcMR" placeholder="e.g. 18500" inputmode="numeric">
+      <div class="input-hint" id="gcMRHint">Scan the load chart for the furthest radius where GC meets or exceeds the value above.</div>
+    </div>
+
+    <button class="calc-btn" onclick="completeMRCalc()">⚡  COMPLETE CALCULATION</button>
+  </div>
+
+  <!-- Results -->
+  <div class="results-card" id="resultsCard">
+
+    <!-- Print header (hidden on screen, visible when printing) -->
+    <div class="print-header" id="printHeader">
+      <div class="ph-left">
+        <div class="ph-title">LIFTCALC</div>
+        <div class="ph-sub">Load Chart Calculation</div>
+      </div>
+      <div class="ph-right" id="printMeta"></div>
+    </div>
+
+    <div class="results-header">
+      <span>📊</span>
+      <div>
+        <div id="resultsTitle" style="font-size:14px; font-weight:bold; letter-spacing:1px;">RESULTS</div>
+        <div id="craneConfigDisplay" style="font-size:12px; color:#90BDDE; margin-top:2px;"></div>
+      </div>
+    </div>
+
+    <!-- Flags -->
+    <div id="flagArea"></div>
+
+    <!-- 3-column table -->
+    <div class="three-col">
+      <div class="col-work">
+        <div class="col-header">WORK</div>
+        <div class="col-body" id="colWork"></div>
+      </div>
+      <div class="col-ded">
+        <div class="col-header">DEDUCTIONS</div>
+        <div class="col-body" id="colDed"></div>
+      </div>
+      <div class="col-pull">
+        <div class="col-header">LINE PULL</div>
+        <div class="col-body" id="colPull"></div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div style="padding: 0 16px 16px;">
+      <button class="print-btn" onclick="printResults()">🖨️  Print / Save as PDF</button>
+      <button class="reset-btn" onclick="resetAll()">↩ New Calculation</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let flow = null;
+  let restrictionOn = false;
+  let dedCount = 0;
+
+  // Default deductions for quick start
+  const defaultDeds = [
+    { name: 'Hook Block / Ball', asterisk: true },
+    { name: 'Stowed Jib', asterisk: false },
+    { name: 'Rigging', asterisk: true },
+  ];
+
+  function init() {
+    defaultDeds.forEach(d => addDeduction(d.name, d.asterisk));
+    updateProgress(1);
+  }
+
+  function selectFlow(f) {
+    flow = f;
+    document.getElementById('flowNC').classList.toggle('selected', f === 'NC');
+    document.getElementById('flowMR').classList.toggle('selected', f === 'MR');
+
+    const calcBtn = document.getElementById('calcBtn');
+    // reset step5 each time flow is (re)selected
+    document.getElementById('step5').classList.add('hidden');
+    document.getElementById('gcMR').value = '';
+
+    // Update labels
+    if (f === 'NC') {
+      document.getElementById('gcGroup').classList.remove('hidden');
+      document.getElementById('nlGroup').classList.add('hidden');
+      document.getElementById('nlNCDisplayNote').classList.remove('hidden');
+      document.getElementById('gcMRDisplayNote').classList.add('hidden');
+      document.getElementById('ps5').classList.add('hidden');
+      calcBtn.textContent = '⚡  CALCULATE';
+      calcBtn.onclick = calculate;
+    } else {
+      document.getElementById('nlLabel').innerHTML = 'Net Load (NL) <span class="req">*</span>';
+      document.getElementById('nlHint').textContent = 'The actual weight of the load — we\'ll tell you what GC to look for once deductions and site restriction are in';
+      document.getElementById('gcGroup').classList.add('hidden');
+      document.getElementById('nlGroup').classList.remove('hidden');
+      document.getElementById('nlNCDisplayNote').classList.add('hidden');
+      document.getElementById('gcMRDisplayNote').classList.remove('hidden');
+      document.getElementById('ps5').classList.remove('hidden');
+      calcBtn.textContent = '→  FIND YOUR RADIUS';
+      calcBtn.onclick = goToStep5;
+    }
+
+    // Show next steps
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('step3').classList.remove('hidden');
+    document.getElementById('step4').classList.remove('hidden');
+    updateProgress(2);
+  }
+
+  function addDeduction(name='', asterisk=true) {
+    dedCount++;
+    const id = dedCount;
+    const row = document.createElement('div');
+    row.className = 'deduction-row';
+    row.id = `ded-${id}`;
+    row.innerHTML = `
+      <div>
+        <input type="text" class="ded-name" placeholder="Item name" value="${name}" id="dn-${id}">
+      </div>
+      <div class="asterisk-toggle">
+        <span style="font-size:10px; color:var(--muted);">On hook</span>
+        <button class="toggle-btn ${asterisk ? 'on' : ''}" id="toggle-${id}" onclick="toggleAsterisk(${id})" title="Toggle * — on hook affects line pull"></button>
+        <span class="deduction-label" id="star-${id}">${asterisk ? '★ *' : '—'}</span>
+      </div>
+      <div>
+        <input type="number" placeholder="lbs" id="dw-${id}" inputmode="numeric" style="text-align:center;">
+      </div>
+      <button class="remove-btn" onclick="removeDed(${id})">×</button>
+    `;
+    // Re-grid for remove button
+    row.style.gridTemplateColumns = '1fr auto 80px auto';
+    document.getElementById('deductionRows').appendChild(row);
+  }
+
+  function toggleAsterisk(id) {
+    const btn = document.getElementById(`toggle-${id}`);
+    const star = document.getElementById(`star-${id}`);
+    const isOn = btn.classList.toggle('on');
+    star.textContent = isOn ? '★ *' : '—';
+  }
+
+  function removeDed(id) {
+    const el = document.getElementById(`ded-${id}`);
+    if (el) el.remove();
+  }
+
+  function toggleRestriction() {
+    restrictionOn = !restrictionOn;
+    document.getElementById('restrictionToggle').classList.toggle('active', restrictionOn);
+    document.getElementById('restrictionInput').classList.toggle('hidden', !restrictionOn);
+  }
+
+  function updateProgress(step) {
+    for (let i = 1; i <= 5; i++) {
+      const ps = document.getElementById(`ps${i}`);
+      if (!ps) continue;
+      ps.classList.remove('active', 'done');
+      if (i < step) ps.classList.add('done');
+      else if (i === step) ps.classList.add('active');
+    }
+  }
+
+  function goToStep5() {
+    // Validate the essentials are in before revealing Step 5
+    const nl = parseFloat(document.getElementById('nl').value) || 0;
+    const slp = parseFloat(document.getElementById('slp').value) || 0;
+    const pol = parseFloat(document.getElementById('pol').value) || 0;
+    if (nl <= 0 || slp <= 0 || pol <= 0) {
+      alert('Enter Net Load, Single Line Pull, and Parts of Line before continuing.');
+      return;
+    }
+
+    // Total deductions
+    let totalDD = 0;
+    document.querySelectorAll('[id^="ded-"]').forEach(row => {
+      const id = row.id.split('-')[1];
+      const weight = parseFloat(document.getElementById(`dw-${id}`)?.value) || 0;
+      totalDD += weight;
+    });
+
+    const gl = nl + totalDD;
+    const sr = restrictionOn ? (parseFloat(document.getElementById('siteRestriction').value) || 100) / 100 : 1;
+
+    document.getElementById('glBreakdown').innerHTML =
+      `NL &nbsp;=&nbsp; ${nl.toLocaleString()} lbs<br>` +
+      `+ Deductions &nbsp;=&nbsp; ${totalDD.toLocaleString()} lbs<br>` +
+      `<strong>GL &nbsp;=&nbsp; ${gl.toLocaleString()} lbs</strong>`;
+
+    const magicBox = document.getElementById('magicNumberDisplay');
+    const gcInstruction = document.getElementById('findGCInstruction');
+    const gcHint = document.getElementById('gcMRHint');
+
+    if (sr < 1) {
+      const magicNumber = gl / sr;
+      magicBox.classList.remove('hidden');
+      gcInstruction.classList.add('hidden');
+      document.getElementById('magicNumberValue').innerHTML =
+        `Site restriction applies (${(sr * 100).toFixed(0)}%) — calculating your Magic Number:<br>` +
+        `Magic # &nbsp;=&nbsp; GL ÷ Site Restriction &nbsp;=&nbsp; ${gl.toLocaleString()} ÷ ${(sr * 100).toFixed(0)}%<br>` +
+        `<strong>Magic # &nbsp;=&nbsp; ${Math.round(magicNumber).toLocaleString()} lbs</strong>`;
+      gcHint.textContent = `Scan your load chart for the furthest radius where GC ≥ ${Math.round(magicNumber).toLocaleString()} lbs, then enter that GC below.`;
+    } else {
+      magicBox.classList.add('hidden');
+      gcInstruction.classList.remove('hidden');
+      gcInstruction.textContent = `No site restriction — scan your load chart for the furthest radius where GC ≥ ${gl.toLocaleString()} lbs (your Gross Load), then enter that GC below.`;
+      gcHint.textContent = `Scan your load chart for the furthest radius where GC ≥ ${gl.toLocaleString()} lbs, then enter that GC below.`;
+    }
+
+    document.getElementById('step5').classList.remove('hidden');
+    updateProgress(5);
+    document.getElementById('step5').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function completeMRCalc() {
+    const gcVal = document.getElementById('gcMR').value;
+    if (!gcVal || parseFloat(gcVal) <= 0) {
+      alert('Enter the Gross Capacity (GC) you found on the chart before completing the calculation.');
+      return;
+    }
+    document.getElementById('gc').value = gcVal;
+    calculate();
+  }
+
+  function fmt(n) {
+    return Number(n).toLocaleString('en-US') + ' lbs';
+  }
+
+  function fmtPct(n) {
+    return n.toFixed(2) + '%';
+  }
+
+  function calculate() {
+    updateProgress(flow === 'MR' ? 5 : 4);
+
+    const gc = parseFloat(document.getElementById('gc').value) || 0;
+    const nl = parseFloat(document.getElementById('nl').value) || 0;
+    const slp = parseFloat(document.getElementById('slp').value) || 0;
+    const pol = parseFloat(document.getElementById('pol').value) || 1;
+    const sr = restrictionOn ? (parseFloat(document.getElementById('siteRestriction').value) || 100) / 100 : 1;
+
+    // Build deductions
+    let deductions = [];
+    let totalDD = 0;
+    let starDD = 0;
+
+    document.querySelectorAll('[id^="ded-"]').forEach(row => {
+      const id = row.id.split('-')[1];
+      const name = document.getElementById(`dn-${id}`)?.value || '';
+      const weight = parseFloat(document.getElementById(`dw-${id}`)?.value) || 0;
+      const isAsterisk = document.getElementById(`toggle-${id}`)?.classList.contains('on');
+      if (weight > 0 || name) {
+        deductions.push({ name, weight, asterisk: isAsterisk });
+        totalDD += weight;
+        if (isAsterisk) starDD += weight;
+      }
+    });
+
+    // Calculations
+    const maxLinePull = slp * pol;
+    const availableLinePull = maxLinePull - starDD;
+
+    let nc, gl, rgc, rnc, magicNumber, pctGC, limitedByLinePull, gc_eff;
+
+    if (flow === 'NC') {
+      gc_eff = sr < 1 ? gc * sr : gc;
+      nc = gc_eff - totalDD;
+      limitedByLinePull = availableLinePull < nc;
+      const finalNC = limitedByLinePull ? availableLinePull : nc;
+      pctGC = (totalDD / gc_eff) * 100; // % of gross capacity already consumed by deductions
+      if (sr < 1) {
+        rgc = gc * sr;
+        rnc = rgc - totalDD;
+      }
+    } else {
+      gl = nl + totalDD;
+      pctGC = (gl / gc) * 100;
+      if (sr < 1) {
+        magicNumber = gl / sr;
+        rgc = gc * sr;
+        rnc = rgc - totalDD;
+      }
+      limitedByLinePull = availableLinePull < gl;
+    }
+
+    // Build output
+    const colWork = document.getElementById('colWork');
+    const colDed = document.getElementById('colDed');
+    const colPull = document.getElementById('colPull');
+    const flagArea = document.getElementById('flagArea');
+    const summaryGrid = document.getElementById('summaryGrid');
+
+    colWork.innerHTML = '';
+    colDed.innerHTML = '';
+    colPull.innerHTML = '';
+    flagArea.innerHTML = '';
+    summaryGrid.innerHTML = '';
+
+    // DEDUCTIONS column
+    deductions.forEach(d => {
+      const div = document.createElement('div');
+      div.className = `col-line ${d.asterisk ? 'asterisk' : ''}`;
+      div.textContent = `${d.name}  ${d.weight.toLocaleString()} lbs${d.asterisk ? ' *' : ''}`;
+      colDed.appendChild(div);
+    });
+    const dedTotal = document.createElement('div');
+    dedTotal.className = 'col-line total';
+    dedTotal.textContent = `TOTAL  ${totalDD.toLocaleString()} lbs`;
+    colDed.appendChild(dedTotal);
+
+    // LINE PULL column
+    addLine(colPull, `${slp.toLocaleString()} × ${pol} = ${maxLinePull.toLocaleString()} lbs`, false);
+    deductions.filter(d => d.asterisk).forEach(d => {
+      addLine(colPull, `− ${d.weight.toLocaleString()} lbs* (${d.name})`, true);
+    });
+    const lpResult = document.createElement('div');
+    lpResult.className = limitedByLinePull && flow === 'NC' ? 'col-line limit' : 'col-line answer';
+    lpResult.textContent = `= ${availableLinePull.toLocaleString()} lbs`;
+    colPull.appendChild(lpResult);
+
+    // WORK column
+    if (flow === 'NC') {
+      addLine(colWork, `GC = ${gc.toLocaleString()} lbs`, false);
+      if (sr < 1) {
+        addLine(colWork, `× ${(sr * 100).toFixed(0)}% = ${(gc * sr).toLocaleString()} lbs (RGC)`, false);
+        addLine(colWork, `− ${totalDD.toLocaleString()} lbs`, false);
+        const rncDiv = document.createElement('div');
+        rncDiv.className = 'col-line answer';
+        rncDiv.textContent = `RNC = ${Math.round(gc * sr - totalDD).toLocaleString()} lbs`;
+        colWork.appendChild(rncDiv);
+      } else {
+        addLine(colWork, `− ${totalDD.toLocaleString()} lbs`, false);
+        const ncDiv = document.createElement('div');
+        ncDiv.className = limitedByLinePull ? 'col-line warning' : 'col-line answer';
+        ncDiv.textContent = `NC = ${Math.round(gc - totalDD).toLocaleString()} lbs`;
+        colWork.appendChild(ncDiv);
+        if (limitedByLinePull) {
+          const limDiv = document.createElement('div');
+          limDiv.className = 'col-line limit';
+          limDiv.textContent = `LIMITED BY LINE PULL`;
+          colWork.appendChild(limDiv);
+          const finalDiv = document.createElement('div');
+          finalDiv.className = 'col-line answer';
+          finalDiv.textContent = `NC = ${Math.round(availableLinePull).toLocaleString()} lbs`;
+          colWork.appendChild(finalDiv);
+        }
+      }
+    } else {
+      // Max Radius flow
+      addLine(colWork, `NL = ${nl.toLocaleString()} lbs`, false);
+      addLine(colWork, `+ ${totalDD.toLocaleString()} lbs`, false);
+      const glDiv = document.createElement('div');
+      glDiv.className = 'col-line total';
+      glDiv.textContent = `GL = ${gl.toLocaleString()} lbs`;
+      colWork.appendChild(glDiv);
+
+      if (sr < 1) {
+        addLine(colWork, `Magic # = GL ÷ ${(sr*100).toFixed(0)}%`, false);
+        const mnDiv = document.createElement('div');
+        mnDiv.className = 'col-line answer';
+        mnDiv.textContent = `= ${Math.round(magicNumber).toLocaleString()} lbs`;
+        colWork.appendChild(mnDiv);
+        addLine(colWork, `Scan chart for GC ≥ ${Math.round(magicNumber).toLocaleString()}`, false);
+        addLine(colWork, `GC entered = ${gc.toLocaleString()} lbs`, false);
+        const gcCheck = gc >= magicNumber;
+        const checkDiv = document.createElement('div');
+        checkDiv.className = gcCheck ? 'col-line answer' : 'col-line limit';
+        checkDiv.textContent = gcCheck ? `✓ GC covers GL at this radius` : `✗ GC insufficient — move inward`;
+        colWork.appendChild(checkDiv);
+      } else {
+        addLine(colWork, `Scan chart for GC ≥ ${gl.toLocaleString()}`, false);
+        addLine(colWork, `GC entered = ${gc.toLocaleString()} lbs`, false);
+        const gcCheck = gc >= gl;
+        const checkDiv = document.createElement('div');
+        checkDiv.className = gcCheck ? 'col-line answer' : 'col-line limit';
+        checkDiv.textContent = gcCheck ? `✓ GC covers GL at this radius` : `✗ GC insufficient`;
+        colWork.appendChild(checkDiv);
+      }
+    }
+
+    // % of GC
+    const pctDiv = document.createElement('div');
+    pctDiv.className = 'col-line';
+    pctDiv.style.marginTop = '8px';
+    pctDiv.style.fontSize = '12px';
+    pctDiv.style.color = 'var(--muted)';
+    if (flow === 'NC') {
+      pctDiv.textContent = `Deductions as % of GC: ${totalDD.toLocaleString()} ÷ ${Math.round(gc_eff).toLocaleString()} = ${fmtPct(pctGC)}`;
+    } else {
+      pctDiv.textContent = `% of GC: ${gl.toLocaleString()} ÷ ${gc.toLocaleString()} = ${fmtPct(pctGC)}`;
+    }
+    colWork.appendChild(pctDiv);
+
+    // FLAGS
+    if (limitedByLinePull && flow === 'NC') {
+      addFlag(flagArea, 'red', '⚠ Line pull is the limiting factor — NC is capped by available winch capacity, not chart capacity.');
+    }
+    if (flow === 'NC' && !limitedByLinePull) {
+      addFlag(flagArea, 'green', '✓ Line pull is adequate — chart capacity is the limiting factor.');
+    }
+    if (sr < 1 && flow === 'MR') {
+      addFlag(flagArea, 'gold', `Magic Number = ${Math.round(magicNumber).toLocaleString()} lbs — scan the load chart for the furthest radius where GC ≥ this value.`);
+    }
+
+    // SUMMARY BOXES
+    if (flow === 'NC') {
+      const finalAnswer = limitedByLinePull ? availableLinePull : (sr < 1 ? gc * sr - totalDD : gc - totalDD);
+      addSummary(summaryGrid, sr < 1 ? 'RNC' : 'Net Capacity', `${Math.round(finalAnswer).toLocaleString()} lbs`, 'highlight');
+      addSummary(summaryGrid, 'Deductions % of GC', fmtPct(pctGC), pctGC > 90 ? 'red-box' : pctGC > 75 ? 'gold' : 'green');
+      addSummary(summaryGrid, 'Line Pull Available', `${Math.round(availableLinePull).toLocaleString()} lbs`, limitedByLinePull ? 'red-box' : 'green');
+      addSummary(summaryGrid, 'Total Deductions', `${totalDD.toLocaleString()} lbs`, '');
+    } else {
+      addSummary(summaryGrid, 'Gross Load (GL)', `${gl.toLocaleString()} lbs`, 'highlight');
+      addSummary(summaryGrid, '% of GC', fmtPct(pctGC), pctGC > 90 ? 'red-box' : pctGC > 75 ? 'gold' : 'green');
+      if (sr < 1) addSummary(summaryGrid, 'Magic Number', `${Math.round(magicNumber).toLocaleString()} lbs`, 'gold');
+      addSummary(summaryGrid, 'Line Pull Available', `${Math.round(availableLinePull).toLocaleString()} lbs`, limitedByLinePull ? 'red-box' : 'green');
+    }
+
+    document.getElementById('resultsTitle').textContent = flow === 'NC' ? 'NET CAPACITY RESULTS' : 'MAX RADIUS RESULTS';
+
+    // Show crane config in results header
+    const craneName = document.getElementById('craneName').value;
+    const boomLength = document.getElementById('boomLength').value;
+    const radius = document.getElementById('radius').value;
+    const cwt = document.getElementById('cwt').value;
+    const spread = document.getElementById('spread').value;
+
+    const configParts = [];
+    if (craneName) configParts.push(craneName);
+    if (boomLength) configParts.push(`Boom: ${boomLength}`);
+    if (radius) configParts.push(`Radius: ${radius}`);
+    if (cwt) configParts.push(`CWT: ${cwt}`);
+    if (spread) configParts.push(`Outriggers: ${spread}`);
+    document.getElementById('craneConfigDisplay').textContent = configParts.join('   |   ');
+    document.getElementById('resultsCard').classList.add('show');
+    document.getElementById('resultsCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function addLine(container, text, asterisk) {
+    const div = document.createElement('div');
+    div.className = `col-line${asterisk ? ' asterisk' : ''}`;
+    div.textContent = text;
+    container.appendChild(div);
+  }
+
+  function addFlag(container, type, text) {
+    const div = document.createElement('div');
+    div.className = `flag ${type}`;
+    div.textContent = text;
+    container.appendChild(div);
+  }
+
+  function addSummary(container, label, value, cls) {
+    const div = document.createElement('div');
+    div.className = `summary-box ${cls}`;
+    div.innerHTML = `<div class="s-label">${label}</div><div class="s-value">${value}</div>`;
+    container.appendChild(div);
+  }
+
+  function printResults() {
+    const craneName = document.getElementById('craneName').value || '—';
+    const boomLength = document.getElementById('boomLength').value || '—';
+    const radius = document.getElementById('radius').value || '—';
+    const cwt = document.getElementById('cwt').value || '—';
+    const spread = document.getElementById('spread').value || '—';
+    const gc = document.getElementById('gc').value;
+    const pol = document.getElementById('pol').value;
+    const sr = restrictionOn ? document.getElementById('siteRestriction').value + '%' : 'None';
+    const now = new Date().toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' });
+
+    const nlLine = flow === 'MR' ? `NL: ${Number(document.getElementById('nl').value).toLocaleString()} lbs  |  ` : '';
+
+    document.getElementById('printMeta').innerHTML =
+      `<strong>${craneName}</strong><br>` +
+      `Boom: ${boomLength}  |  Radius: ${radius}  |  CWT: ${cwt}  |  Outriggers: ${spread}<br>` +
+      `GC: ${Number(gc).toLocaleString()} lbs  |  ${nlLine}Parts of line: ${pol}  |  Site restriction: ${sr}<br>` +
+      `Printed: ${now}`;
+
+    window.print();
+  }
+
+  function resetAll() {
+    document.getElementById('craneName').value = '';
+    document.getElementById('boomLength').value = '';
+    document.getElementById('radius').value = '';
+    document.getElementById('cwt').value = '';
+    document.getElementById('spread').value = '';
+    document.getElementById('gc').value = '';
+    document.getElementById('nl').value = '';
+    document.getElementById('slp').value = '';
+    document.getElementById('pol').value = '';
+    document.getElementById('siteRestriction').value = '';
+    document.getElementById('deductionRows').innerHTML = '';
+    document.getElementById('resultsCard').classList.remove('show');
+    document.getElementById('flowNC').classList.remove('selected');
+    document.getElementById('flowMR').classList.remove('selected');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.add('hidden');
+    document.getElementById('step4').classList.add('hidden');
+    document.getElementById('step5').classList.add('hidden');
+    document.getElementById('gcMR').value = '';
+    document.getElementById('gcGroup').classList.remove('hidden');
+    document.getElementById('nlGroup').classList.remove('hidden');
+    document.getElementById('nlNCDisplayNote').classList.add('hidden');
+    document.getElementById('gcMRDisplayNote').classList.add('hidden');
+    document.getElementById('ps5').classList.add('hidden');
+    restrictionOn = false;
+    document.getElementById('restrictionToggle').classList.remove('active');
+    document.getElementById('restrictionInput').classList.add('hidden');
+    flow = null;
+    dedCount = 0;
+    updateProgress(1);
+    defaultDeds.forEach(d => addDeduction(d.name, d.asterisk));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  init();
+</script>
+</body>
+</html>
